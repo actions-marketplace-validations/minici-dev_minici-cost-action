@@ -7,3 +7,15 @@ node_modules/
 **/target/
 .minici/
 .minici_breakdown.md
+test_artifacts/
+!test_artifacts/
+test_artifacts/*
+!test_artifacts/OPT_ENGINE_REPORT.md
+!test_artifacts/run_opt_*.sh
+!test_artifacts/exec_opt_*.sh
+!test_artifacts/casts/
+test_artifacts/casts/*
+!test_artifacts/casts/opt_*.cast
+/infracost-api-key-*.txt
+/cloudfalre-api-token.txt
+/tunnel-token.txt

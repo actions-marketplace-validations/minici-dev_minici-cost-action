@@ -21,6 +21,7 @@
 <p align="center">
   <a href="#what-your-team-sees-on-every-pull-request">PR Preview</a> &middot;
   <a href="#15-second-github-action-quickstart">Action Quickstart</a> &middot;
+  <a href="#1-click-slack-bot-install">1-Click Slack Install</a> &middot;
   <a href="#local-cli-quickstart-zero-clone-audit">CLI Quickstart</a> &middot;
   <a href="#ai-agent-skill--plugin-all-agents">AI Agent Skill</a> &middot;
   <a href="#permissions--zero-egress-security">Permissions &amp; Security</a> &middot;
@@ -28,6 +29,22 @@
   <a href="#troubleshooting">Troubleshooting</a> &middot;
   <a href="#frequently-asked-questions-faq">FAQ</a>
 </p>
+
+---
+
+## 1-Click Slack Bot Install
+
+Connect `@minici` to your team's Slack workspace in one click: **[Add to Slack (https://minici.dev/oauth/slack/start)](https://minici.dev/oauth/slack/start)**
+
+Once added, invite `@minici` to any channel or thread:
+```slack
+/invite @minici
+@minici breakdown owner/repo --live
+@minici diff owner/repo --compare-to main
+@minici shrink
+```
+MiniCI responds with clean Slack `mrkdwn` formatted cost receipts and optimization recommendations in sub-seconds.
+
 
 ---
 
@@ -204,6 +221,16 @@ MiniCI never blocks PRs by default (`exit 0`), but platform teams can gate extre
 
 </details>
 
+### Live cloud pricing
+
+Request a live cloud VM rate with `minici cloud-price c7g.xlarge --region us-east-1 --live`. MiniCI uses `INFRACOST_API_KEY` or `MINICI_CLOUD_PRICING_API_KEY` when configured; it can also use an installed, authenticated Infracost CLI after `cloud-iac` consent. Infracost's [`infracost setup`](https://www.infracost.io/docs/) can provide a free API key. MiniCI checks the standard Linux credentials file (`~/.config/infracost/credentials.yml`) and macOS credentials file (`~/Library/Application Support/infracost/credentials.yml`) only with `cloud-iac` consent. If no live source is available, MiniCI reports that it used embedded rates and prints setup guidance. MiniCI does not install Infracost or retrieve API keys automatically. Passing `--live` opts into the pricing network request; local credentials require separate consent.
+
+The [Infracost pricing page](https://www.infracost.io/pricing/) currently lists 1,000 free runs/month for its CI/CD plan. Its public docs do not specify whether direct GraphQL price lookups from MiniCI count toward that run quota; MiniCI does not query Infracost usage or add an Infracost subscription charge to its estimates. The returned amount is a cloud VM rate, not GitHub Actions runner spend or an invoice. Use GitHub/vendor billing CSV data with `minici sync --billing-csv <FILE>` for invoice reconciliation.
+
+`minici catalog list` includes the embedded CI runner catalog and curated cloud VM SKUs; `minici catalog sync --cloud` explicitly tries live sources and reports how many quotes were live versus embedded fallbacks. Without credentials or an available Infracost CLI, cloud sync still works offline and stores clearly reported seed rates. `minici migrate` does not make pricing network requests: cross-vendor CI targets use MiniCI's CI-provider catalog, while cloud VM runner labels use cached cloud quotes when available and embedded rates otherwise. A cached regional quote is selected using `AWS_REGION`/`AWS_DEFAULT_REGION`, `GOOGLE_CLOUD_REGION`/`CLOUDSDK_COMPUTE_REGION`, or `AZURE_REGION`/`AZURE_LOCATION`; defaults are `us-east-1`, `us-central1`, and `eastus`.
+
+`minici self-update` refreshes local overrides from the binary's embedded catalog and cached cloud quotes, checks local catalog drift, and copies the currently running binary to its install path. It does not download the newest GitHub release or call Infracost. The release workflow is tag-triggered or manually dispatched; there is no scheduled nightly release or live-pricing refresh.
+
 ---
 
 ## Local CLI Quickstart (Zero-Clone Audit)
@@ -244,25 +271,26 @@ Reproduce any row below in seconds with `minici breakdown --repo <owner/repo>`:
 | `ggml-org/llama.cpp` | 62 wf / 148 jobs | ~30 ms | `$3,226.86/mo` | Multi-arch build caching & Spot/ARM64 right-sizing |
 
 <details>
-<summary><strong>Full CLI Subcommand Reference (15 Subcommands)</strong></summary>
+<summary><strong>Full CLI Subcommand Reference</strong></summary>
 
 | Subcommand | Purpose |
 | :--- | :--- |
-| `breakdown` | Compute CI/CD cost, quota burn, phase breakdown, and unit economics (`table`, `markdown`, `json`, `html`, `csv`) |
-| `diff` | Compare base vs. head Git refs or directories to quantify Pull Request matrix & dollar deltas |
-| `shrink` | Generate or apply comment-preserving YAML optimizations (`--apply`, `--rust-tools`, `--rust-everywhere`, `--security`, `--suggest-pr`) |
+| `breakdown` | Compute CI/CD cost, quota burn, phase breakdown, and unit economics (`table`, `markdown`, `json`, `html`, `csv`, Slack mrkdwn); zero-run reports include static projections |
+| `diff` | Compare base vs. head Git refs or directories to quantify Pull Request matrix & dollar deltas, including Slack mrkdwn |
+| `anomalies` | Report spend velocity, quota, timeout and savings signals (`table`, `json`, Slack mrkdwn); empty repositories emit `no_workflows_detected` |
+| `shrink` | Generate or apply comment-preserving YAML optimizations (`--apply`, `--rust-tools`, `--rust-everywhere`, `--security`, `--suggest-pr`, Slack mrkdwn) |
 | `accelerate` | Two-tier Rust CI acceleration: drop-in Rust toolchains (`uv`, `ruff`, `@biomejs/biome`, `prek`, `cargo nextest`) + scoped `rust-everywhere` bespoke CI-script converter (`.minici/rust-everywhere/<tool>/`) |
-| `migrate` | Run 6-gate runner right-sizing (`github-arm64`, `ubuntu-slim`, `codebuild-github-runner`, `aws-spot`) and 7×7 cross-vendor translation |
+| `migrate` | Run 6-gate runner right-sizing (`github-arm64`, `ubuntu-slim`, `codebuild-github-runner`, `aws-spot`) and 7×7 cross-vendor translation; supports Slack mrkdwn |
 | `ask` | Answer natural-language CI FinOps questions backed by deterministic Rust math |
 | `comment` | Render or post sticky GitHub PR comments, inline suggestions, and Slack Block Kit notifications |
 | `permissions` | Audit read-only token scopes and progressive telemetry coverage |
-| `sync` | Sync cached live run history or billing CSVs into `.minici/telemetry.lock.json` |
+| `sync` | Sync live run history or billing CSVs; remote `--repo` lockfiles use `~/.minici/cache/repos/<owner>_<repo>/` |
 | `telemetry` | Pull historical run CSVs from GitHub Actions, GitLab CI, CircleCI, or Bitbucket Pipelines |
 | `catalog` | Inspect, filter, or override 227+ runner and cloud VM rates (`~/.minici/pricing_overrides.json`) |
 | `cloud-price` | Query On-Demand and Spot VM pricing across AWS EC2, GCP, and Azure across 26 regions |
 | `mcp` | Launch the 8-tool stdio MCP server for Claude Code, Antigravity, Cursor, Windsurf, and VS Code |
 | `init-hooks` | Scaffold `.github/workflows/minici-cost.yml`, `.mcp.json`, `.agents/hooks.json`, `.claude/settings.json`, `.vscode/mcp.json`, `.git/hooks/pre-commit`, and multi-agent `SKILL.md` bundles |
-| `self-update` | Verify zero SKU catalog drift and update the local `minici` binary |
+| `self-update` | Refresh local pricing data, check catalog drift, and reinstall the current binary (no download) |
 | `launch-pack` | Export structured repository FinOps summary profiles |
 
 </details>
@@ -382,6 +410,8 @@ Hostnames in use under `minici.dev`:
 - `minici.dev` (apex): the one official host. It serves the website (`web/`) and the Worker API through the `routes` in `wrangler.jsonc` (`custom_domain: true`).
 - `www.minici.dev`: 301-redirects to `https://minici.dev` (in `worker.js`).
 - The L1 report cache (`/v1/report/...`) uses `https://minici.dev/v1/report/...` only as a Cache API key. It is never fetched, so it needs no separate subdomain. There is no `api.` or `cache.` subdomain.
+
+Workspace OAuth and the required Worker/Edge provider configuration are documented in [Workspace OAuth Setup](docs/WORKSPACE_OAUTH_SETUP.md).
 
 ## Troubleshooting
 
