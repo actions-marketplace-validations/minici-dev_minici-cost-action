@@ -6,6 +6,16 @@
   "name": "minici-cost-action",
   "main": "worker.js",
   "compatibility_date": "2025-01-01",
+  "routes": [
+    {
+      "pattern": "minici.dev",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.minici.dev",
+      "custom_domain": true
+    }
+  ],
   "assets": {
     "directory": "./web",
     "binding": "ASSETS"

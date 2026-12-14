@@ -7,6 +7,64 @@
   <link rel="icon" type="image/svg+xml" href="/minici-icon.svg" />
   <meta property="og:image" content="https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/web/social-preview-1280x640.png" />
   <meta name="description" content="AI coding agents are 10x'ing PR volume. MiniCI intercepts CI runner spend in &lt; 2 ms, posts sticky PR cost deltas, and delivers 1-click surgical YAML fixes." />
+  <meta name="keywords" content="CI/CD cost, GitHub Actions cost, FinOps, CI runner cost, ARM64 runner migration, Depot alternative, Infracost for CI, AI coding agents CI cost" />
+  <meta property="og:title" content="MiniCI — Sub-Millisecond CI/CD Optimizer &amp; AI Teammate for GitHub Actions" />
+  <meta property="og:description" content="Cut CI/CD spend and developer wait times across GitHub Actions, GitLab, and CircleCI with instant PR cost deltas and 1-click surgical YAML fixes." />
+  <meta property="og:url" content="https://minici.dev" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MiniCI — Sub-Millisecond CI/CD Optimizer &amp; AI Teammate" />
+  <meta name="twitter:description" content="Sub-millisecond local FinOps CLI &amp; GitHub Action PR cost delta bot for the AI coding era." />
+  <meta name="twitter:image" content="https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/web/social-preview-1280x640.png" />
+  <!-- AEO / LLM Structured Knowledge Graph -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "MiniCI",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS, Linux, Windows",
+        "offers": {
+          "@type": "Offer",
+          "price": "0.00",
+          "priceCurrency": "USD"
+        },
+        "description": "Sub-millisecond pure-Rust CI/CD FinOps optimizer and AI teammate. Accurately predicts and reduces cloud runner costs across GitHub Actions, GitLab CI, CircleCI, Bitbucket, AWS CodeBuild, GCP Cloud Build, and Azure DevOps."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How does MiniCI differ from static CI runners like Depot or Blacksmith?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Depot and Blacksmith provide fast cloud runner hardware. MiniCI is an intelligent optimizer and AI teammate: it runs locally or in CI in < 2ms, calculates exact PR cost deltas, intercepts wasted matrix explosions, generates 1-click surgical YAML optimizations, and alerts engineering teams in Slack before bills explode."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does MiniCI work with Infracost?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Infracost estimates cloud infrastructure costs (Terraform, AWS, GCP). MiniCI estimates and optimizes CI/CD pipeline compute costs (GitHub Actions, GitLab CI, CircleCI). Running both side-by-side provides complete full-stack FinOps visibility on every Pull Request."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does MiniCI require access to private source code?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. MiniCI only reads workflow definitions (.github/workflows) to compute runner matrix dimensions. It operates under standard least-privilege tokens (Contents: None default on public repos, Contents: Read on private repos) and never transmits source code to external servers."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root[data-theme="dark"] {
       --bg: #07090e;
@@ -141,6 +199,12 @@
     .badge-soon {
       background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.3);
     }
+    .icon-box {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--card-alt); border: 1px solid var(--border);
+      color: var(--text); flex-shrink: 0;
+    }
     .card pre {
       background: var(--card-alt); border: 1px solid var(--border);
       border-radius: 8px; padding: 12px; font-family: var(--mono);
@@ -206,8 +270,10 @@
       </div>
       <nav class="links">
         <a href="#teammate">AI Teammate</a>
+        <a href="#comparison">Compare</a>
         <a href="#demo">Walkthrough</a>
-        <a href="#calculator">7-Provider Calculator</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#faq">FAQ</a>
         <a href="#pricing">Pricing</a>
         <a href="/blog/">Blog</a>
         <a href="https://polar.sh/minici/portal" style="color:var(--emerald);font-weight:600;">Customer Portal</a>
@@ -248,50 +314,282 @@
 
     <!-- 2. AI CI TEAMMATE & WORKSPACE INTEGRATIONS -->
     <section class="section" id="teammate">
-      <h2>Not Just Static CI — An Active AI Teammate for the AI Coding Era</h2>
-      <p class="sub">Integrates where your team lives: in PR reviews, Slack channels, Linear cycles, and AI agent loops.</p>
+      <h2>Native AI Teammate &amp; Workspace Integrations</h2>
+      <p class="sub">Connect MiniCI to your developer stack in one click: AI IDE agents, PR comments, team channels, and issue tracking boards.</p>
 
       <div class="grid-3">
+        <!-- 1. MCP Server & GitHub PR -->
         <div class="card">
           <div>
             <div class="card-title">
-              <strong>GitHub PR Bot &amp; MCP Server</strong>
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+                </span>
+                <strong>GitHub PR Bot &amp; MCP</strong>
+              </span>
               <span class="badge-status">LIVE v1</span>
             </div>
             <p style="color:var(--muted);font-size:0.88rem;">
-              Posts sticky PR cost diffs, flags matrix explosions, and provides 8 stdio MCP tools for Claude Code, Cursor, and Antigravity.
+              Auto-posts sticky PR cost deltas &amp; powers 8 stdio MCP tools for Claude Code, Cursor, and Antigravity.
             </p>
-            <pre>minici mcp # JSON-RPC 2.0
-# Or uses: minici-dev/minici-cost-action@v1</pre>
+            <pre>minici mcp # JSON-RPC 2.0</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <button class="btn btn-secondary" style="width:100%;text-align:center;" onclick="copyCmd('mcpSnippet', this)"><span id="mcpSnippet" style="display:none;">{"mcpServers":{"minici":{"command":"minici","args":["mcp"]}}}</span>⚡ Copy MCP Config</button>
           </div>
         </div>
 
+        <!-- 2. Linear Integration -->
         <div class="card">
           <div>
             <div class="card-title">
-              <strong>Slack Workspace FinOps Bot</strong>
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.52 4.095c-.375.337-.714.713-.997 1.134l8.32 8.32 8.32-8.32c-.283-.421-.622-.797-.997-1.134L12 10.334 3.52 4.095zm-1.85 2.85c-.21.492-.35 1.025-.403 1.584L9.123 16.38l1.414-1.414L3.25 7.684l-1.58-.739zm20.66 0l-1.58.74-7.287 7.282 1.414 1.414 7.856-7.851a6.837 6.837 0 00-.403-1.585zM12 18.006l-4.243-4.243-1.414 1.414 5.657 5.657 5.657-5.657-1.414-1.414L12 18.006z"/></svg>
+                </span>
+                <strong>Linear Cycles &amp; Issues</strong>
+              </span>
+              <span class="badge-status">AVAILABLE</span>
+            </div>
+            <p style="color:var(--muted);font-size:0.88rem;">
+              Sync sprint cycle milestones and associate CI compute velocity directly with Linear issues and initiatives.
+            </p>
+            <pre>minici sync --linear-api-key $KEY</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <a href="https://linear.app/settings/api" target="_blank" rel="noopener" class="btn btn-secondary" style="width:100%;text-align:center;">🔗 Connect Linear</a>
+          </div>
+        </div>
+
+        <!-- 3. Slack Workspace Bot -->
+        <div class="card">
+          <div>
+            <div class="card-title">
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
+                </span>
+                <strong>Slack Workspace Bot</strong>
+              </span>
               <span class="badge-status">APP READY</span>
             </div>
             <p style="color:var(--muted);font-size:0.88rem;">
-              Interactive Block Kit PR receipts, Friday team FinOps digests, and real-time 1.5&times; spend velocity anomaly alerts.
+              Block Kit interactive channel receipts, Friday digests, and 1.5&times; spend velocity anomaly alert webhooks.
             </p>
-            <pre>/minici breakdown owner/repo
-/minici shrink --rust-tools</pre>
+            <pre>/minici breakdown owner/repo</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <a href="https://api.slack.com/apps" target="_blank" rel="noopener" class="btn btn-secondary" style="width:100%;text-align:center;">💬 Connect Slack</a>
           </div>
         </div>
 
+        <!-- 4. Mattermost Self-Hosted -->
         <div class="card">
           <div>
             <div class="card-title">
-              <strong>Linear Cycle &amp; Issue Sync</strong>
-              <span class="badge-status badge-soon">PRO / PREVIEW</span>
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0a12 12 0 1 0 12 12A12.013 12.013 0 0 0 12 0zm0 22a10 10 0 1 1 10-10 10.011 10.011 0 0 1-10 10zm-1-15h2v6h-2zm0 8h2v2h-2z"/></svg>
+                </span>
+                <strong>Mattermost Self-Hosted</strong>
+              </span>
+              <span class="badge-status">WEBHOOK</span>
             </div>
             <p style="color:var(--muted);font-size:0.88rem;">
-              Auto-estimates CI execution compute load and engineering wait-time per sprint milestone and Linear cycle.
+              Enterprise self-hosted webhook notifications for private air-gapped on-premise clusters and security teams.
             </p>
-            <pre>minici cloud-sync --key $MINICI_KEY</pre>
+            <pre>minici notify --mattermost-hook $URL</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <a href="#quickstart" class="btn btn-secondary" style="width:100%;text-align:center;">🛡️ Connect Mattermost</a>
           </div>
         </div>
+
+        <!-- 5. Jira Software Cloud & Data Center -->
+        <div class="card">
+          <div>
+            <div class="card-title">
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.53 2c0 2.4-1.97 4.35-4.4 4.35H2.8V2h8.73zm0 5.65c0 2.4-1.97 4.35-4.4 4.35H2.8V7.65h8.73zm0 5.65c0 2.4-1.97 4.35-4.4 4.35H2.8v-4.35h8.73zM21.2 7.65c0-2.4-1.97-4.35-4.4-4.35h-4.33v4.35H21.2zm0 5.65c0-2.4-1.97-4.35-4.4-4.35h-4.33v4.35H21.2zm0 5.65c0-2.4-1.97-4.35-4.4-4.35h-4.33v4.35H21.2z"/></svg>
+                </span>
+                <strong>Jira Software &amp; Data Center</strong>
+              </span>
+              <span class="badge-status badge-soon">NEXT</span>
+            </div>
+            <p style="color:var(--muted);font-size:0.88rem;">
+              Enforce PR budget policies on Jira sprint issues and track CI expenditure against Epic story points.
+            </p>
+            <pre>minici sync --jira-project PROJ</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <a href="mailto:raza.aamir01@gmail.com?subject=Jira%20Integration%20Early%20Access" class="btn btn-secondary" style="width:100%;text-align:center;">📋 Jira Early Access</a>
+          </div>
+        </div>
+
+        <!-- 6. Stdio MCP Agent Loop -->
+        <div class="card">
+          <div>
+            <div class="card-title">
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V17a1 1 0 0 1-2 0v-.07A7.003 7.003 0 0 1 5.07 11H5a1 1 0 0 1 0-2h.07A7.003 7.003 0 0 1 11 3.07V3a1 1 0 0 1 2 0v.07A7.003 7.003 0 0 1 18.93 9H19a1 1 0 0 1 0 2h-.07A7.003 7.003 0 0 1 13 16.93zM12 7a5 5 0 1 0 5 5 5 5 0 0 0-5-5z"/></svg>
+                </span>
+                <strong>8 Stdio MCP Agent Tools</strong>
+              </span>
+              <span class="badge-status">AGENTIC</span>
+            </div>
+            <p style="color:var(--muted);font-size:0.88rem;">
+              Autonomous agent tool suite: <code>breakdown</code>, <code>shrink</code>, <code>accelerate</code>, <code>migrate</code>, <code>ask</code>, <code>diff</code>.
+            </p>
+            <pre>minici --help # 8 MCP Tools</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <a href="#demo" class="btn btn-secondary" style="width:100%;text-align:center;">🤖 Explore Agent Tools</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2 QUICK ACTIONS & INTERACTIVE RUNBOOK -->
+    <section class="section" id="actions">
+      <h2>One-Click Surgical FinOps Actions</h2>
+      <p class="sub">Run commands in your terminal, trigger them via agent tools, or apply them via PR comments.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">
+            <span style="display:flex;align-items:center;gap:10px;">
+              <span class="icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18M18 3v18M6 12h12"/></svg>
+              </span>
+              <strong>Surgical Pipeline Shrink</strong>
+            </span>
+            <span class="badge-status">1-CLICK</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.86rem;">
+            Deduplicates redundant pre-merge matrix jobs, injects cancel-in-progress concurrency rules, and eliminates whole-minute rounding taxes.
+          </p>
+          <pre>minici shrink --path . --write</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span style="display:flex;align-items:center;gap:10px;">
+              <span class="icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </span>
+              <strong>Rust Tooling Acceleration</strong>
+            </span>
+            <span class="badge-status">FAST</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.86rem;">
+            Replaces slow legacy CI setups with ultra-fast native tooling (<code>uv</code>, <code>ruff</code>, <code>oxlint</code>, <code>biome</code>) for 10&times; faster runs.
+          </p>
+          <pre>minici accelerate --rust-tools</pre>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span style="display:flex;align-items:center;gap:10px;">
+              <span class="icon-box">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+              </span>
+              <strong>Architecture Right-Sizing</strong>
+            </span>
+            <span class="badge-status">37% OFF</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.86rem;">
+            Safely migrates verified compute and test jobs from high-cost VMs to high-efficiency ARM64 runners across all 7 CI providers.
+          </p>
+          <pre>minici migrate --to github-arm64</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.5 ARCHITECTURAL COMPARISON MATRIX -->
+    <section class="section" id="comparison">
+      <h2>Architectural Comparison</h2>
+      <p class="sub">Hardware runners focus on raw execution speed. MiniCI eliminates pipeline waste, PR cost drift, and architectural inefficiency before jobs run.</p>
+
+      <div class="panel" style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature / Dimension</th>
+              <th style="color:var(--emerald);">MiniCI (AI Era Teammate)</th>
+              <th>Hosted Runner Hardware</th>
+              <th>Cloud Infrastructure FinOps</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Primary Objective</strong></td>
+              <td style="color:var(--emerald);"><strong>Prevent CI matrix waste &amp; deliver 1-click YAML fixes</strong></td>
+              <td>Provide alternative hosted compute VMs</td>
+              <td>Estimate Terraform / Cloud resource bills</td>
+            </tr>
+            <tr>
+              <td><strong>Execution Latency</strong></td>
+              <td style="color:var(--emerald);"><strong>&lt; 2 ms (Pure Rust CLI / Edge Engine)</strong></td>
+              <td>Minutes (cloud runner boot)</td>
+              <td>Seconds (API cloud fetch)</td>
+            </tr>
+            <tr>
+              <td><strong>PR Cost &amp; Wait-Time Delta</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ Sticky GitHub PR Comment on every push</strong></td>
+              <td>✗ Post-run dashboard only</td>
+              <td>✓ Terraform plan delta</td>
+            </tr>
+            <tr>
+              <td><strong>AI Agent &amp; MCP Integration</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ 8 Stdio MCP Tools for agentic coding</strong></td>
+              <td>✗ None (Hardware only)</td>
+              <td>✗ CLI / CI only</td>
+            </tr>
+            <tr>
+              <td><strong>Cross-Platform IR Translation</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ Translates between 7 CI engines preserving YAML comments</strong></td>
+              <td>✗ Proprietary runner engine</td>
+              <td>✗ N/A</td>
+            </tr>
+            <tr>
+              <td><strong>Security &amp; Permissions</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ <code>Contents: None</code> (0 source egress)</strong></td>
+              <td>Requires full build execution permissions</td>
+              <td>Requires cloud credentials &amp; Terraform code</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+            <tr>
+              <td><strong>PR Cost &amp; Wait-Time Delta</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ Sticky GitHub PR Comment on every push</strong></td>
+              <td>✗ Post-run dashboard only</td>
+              <td>✓ Terraform plan delta</td>
+            </tr>
+            <tr>
+              <td><strong>AI Agent &amp; MCP Integration</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ 8 Stdio MCP Tools (Claude, Cursor, Antigravity)</strong></td>
+              <td>✗ None (Hardware only)</td>
+              <td>✗ CLI / CI only</td>
+            </tr>
+            <tr>
+              <td><strong>Cross-Platform IR Translation</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ Translates between 7 CI engines preserving YAML comments</strong></td>
+              <td>✗ Proprietary runner engine</td>
+              <td>✗ N/A</td>
+            </tr>
+            <tr>
+              <td><strong>Security &amp; Permissions</strong></td>
+              <td style="color:var(--emerald);"><strong>✓ <code>Contents: None</code> (0 source egress)</strong></td>
+              <td>Requires full build execution permissions</td>
+              <td>Requires cloud credentials &amp; Terraform code</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -382,6 +680,41 @@ minici shrink --rust-tools --write</pre>
       </div>
     </section>
 
+    <!-- 4.5 FREQUENTLY ASKED QUESTIONS (FAQ) -->
+    <section class="section" id="faq">
+      <h2>Frequently Asked Questions</h2>
+      <p class="sub">Everything you need to know about MiniCI security, billing models, and integration.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div>
+            <strong>How does MiniCI calculate CI cost in &lt; 2 ms?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;">
+              MiniCI parses workflow syntax trees locally in compiled Rust, matches runner SKUs against a pre-compiled catalog of 227+ vendor rates, and applies exact whole-minute ceiling and OS multiplier rules (1x Linux, 2x Windows, 10x macOS) instantly without network roundtrips.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <strong>Does MiniCI send our code to external servers?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;">
+              No. MiniCI runs with <code>Contents: None</code> by default on public repositories and <code>Contents: Read</code> on private repos strictly to parse YAML workflow matrices. It never transmits or stores source code or build artifacts on remote servers.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <strong>How does MiniCI handle Slack and team alerts?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;">
+              MiniCI Pro connects seamlessly to your Slack channels via incoming webhooks or slash commands (<code>/minici breakdown</code>), providing Friday executive FinOps digests and real-time alerts whenever a PR triggers a 1.5&times; spend velocity anomaly.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 5. PRICING (POLAR.SH) -->
     <section class="section" id="pricing">
       <h2>Simple, Transparent Plans</h2>
@@ -411,9 +744,10 @@ minici shrink --rust-tools --write</pre>
             <div class="price-num">$10<span style="font-size:0.9rem;color:var(--muted);">/mo</span></div>
             <ul class="price-list">
               <li>✓ <strong>Everything in Free</strong>, plus:</li>
-              <li>✓ <strong>365-Day Cloudflare Trend Ledger</strong> (15 repos)</li>
-              <li>✓ <strong>Automated Friday Slack FinOps Digests</strong></li>
-              <li>✓ <strong>Real-time 1.5&times; Spend Velocity Alerts</strong></li>
+              <li>✓ <strong>Fully Enabled Surgical Shrink, Accelerate &amp; Migrate</strong></li>
+              <li>✓ <strong>365-Day Historical Trend Ledger</strong> (15 repos)</li>
+              <li>✓ <strong>Automated Friday Team FinOps Digests</strong></li>
+              <li>✓ <strong>Real-time 1.5&times; Spend Velocity Anomaly Alerts</strong></li>
               <li>✓ <strong>Unlisted Executive Report Links</strong> (<code>/r/&lt;id&gt;</code>)</li>
             </ul>
           </div>
