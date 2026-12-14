@@ -614,13 +614,22 @@ minici shrink --rust-tools --write</pre>
     <!-- 4.5 FREQUENTLY ASKED QUESTIONS (FAQ) -->
     <section class="section" id="faq">
       <h2>Frequently Asked Questions</h2>
-      <p class="sub">Everything you need to know about MiniCI security, billing models, and integration.</p>
+      <p class="sub">Everything you need to know about MiniCI security, billing models, AI agent integrations, and execution.</p>
 
       <div class="grid-3">
         <div class="card">
           <div>
-            <strong>How does MiniCI calculate CI cost in &lt; 2 ms?</strong>
-            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;">
+            <strong style="color:var(--text);font-size:0.96rem;">What makes MiniCI different from static CI linters or post-run dashboards?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;line-height:1.45;">
+              Static linters only validate YAML syntax, while cloud dashboards only show costs days after bills arrive. MiniCI is an active AI CI Teammate: it calculates exact per-PR dollar deltas before merge, spots matrix fan-out explosions, and writes 1-click comment-preserving YAML fixes.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <strong style="color:var(--text);font-size:0.96rem;">How does MiniCI calculate CI cost in &lt; 2 ms?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;line-height:1.45;">
               MiniCI parses workflow syntax trees locally in compiled Rust, matches runner SKUs against a pre-compiled catalog of 227+ vendor rates, and applies exact whole-minute ceiling and OS multiplier rules (1x Linux, 2x Windows, 10x macOS) instantly without network roundtrips.
             </p>
           </div>
@@ -628,18 +637,36 @@ minici shrink --rust-tools --write</pre>
 
         <div class="card">
           <div>
-            <strong>Does MiniCI send our code to external servers?</strong>
-            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;">
-              No. MiniCI runs with <code>Contents: None</code> by default on public repositories and <code>Contents: Read</code> on private repos strictly to parse YAML workflow matrices. It never transmits or stores source code or build artifacts on remote servers.
+            <strong style="color:var(--text);font-size:0.96rem;">Does MiniCI send our code or secrets to external servers?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;line-height:1.45;">
+              No. MiniCI runs with <code>Contents: None</code> by default on public repositories and <code>Contents: Read</code> on private repos strictly to parse YAML workflow matrices. It never transmits or stores source code, build logs, or secrets on remote servers.
             </p>
           </div>
         </div>
 
         <div class="card">
           <div>
-            <strong>How does MiniCI handle Slack and team alerts?</strong>
-            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;">
-              MiniCI Pro connects seamlessly to your Slack channels via incoming webhooks or slash commands (<code>/minici breakdown</code>), providing Friday executive FinOps digests and real-time alerts whenever a PR triggers a 1.5&times; spend velocity anomaly.
+            <strong style="color:var(--text);font-size:0.96rem;">How does MiniCI integrate with Claude Code, Cursor, and Antigravity?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;line-height:1.45;">
+              MiniCI implements the Model Context Protocol (MCP) over standard I/O (<code>minici mcp</code>). AI coding agents can autonomously query workflow costs, right-size matrices (<code>shrink</code>), accelerate toolchains (<code>accelerate</code>), and port runners (<code>migrate</code>) during active coding sessions.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <strong style="color:var(--text);font-size:0.96rem;">How do Slack receipts and Linear milestone syncs work?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;line-height:1.45;">
+              MiniCI Pro connects to your team channels via webhooks or bot commands, providing Friday FinOps executive digests and 1.5&times; spend velocity anomaly alerts. With Linear, compute velocity is mapped directly to active sprint cycles and initiatives.
+            </p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div>
+            <strong style="color:var(--text);font-size:0.96rem;">How do billing, licensing, and cancellations work via Polar.sh?</strong>
+            <p style="color:var(--muted);font-size:0.86rem;margin-top:10px;line-height:1.45;">
+              All subscriptions are managed transparently via Polar.sh. You receive instant license activation upon checkout, and you can view invoices, update payment methods, or cancel anytime with one click in your self-serve <a href="https://polar.sh/minici/portal" style="color:var(--sky);">Customer Portal</a>.
             </p>
           </div>
         </div>
@@ -661,6 +688,7 @@ minici shrink --rust-tools --write</pre>
               <li>✓ <strong>8 MCP Tools</strong> for Claude Code, Cursor &amp; Antigravity</li>
               <li>✓ <strong>GitHub Action PR Cost Comments</strong> &amp; 1-click YAML fixes</li>
               <li>✓ <strong>All 7 CI Providers</strong> &amp; 227+ pricing SKUs</li>
+              <li>✓ <strong>Public 0-Clone Repo Audits</strong></li>
             </ul>
           </div>
           <a href="#quickstart" class="btn btn-secondary" style="text-align:center;">Install Free CLI</a>
@@ -679,6 +707,7 @@ minici shrink --rust-tools --write</pre>
               <li>✓ <strong>365-Day Historical Trend Ledger</strong> (15 repos)</li>
               <li>✓ <strong>Automated Friday Team FinOps Digests</strong></li>
               <li>✓ <strong>Real-time 1.5&times; Spend Velocity Anomaly Alerts</strong></li>
+              <li>✓ <strong>Linear Cycles &amp; Slack Workspace Sync</strong></li>
               <li>✓ <strong>Unlisted Executive Report Links</strong> (<code>/r/&lt;id&gt;</code>)</li>
             </ul>
           </div>
@@ -699,6 +728,129 @@ minici shrink --rust-tools --write</pre>
             </ul>
           </div>
           <a href="mailto:raza.aamir01@gmail.com?subject=MiniCI%20Enterprise%20Inquiry" class="btn btn-secondary" style="text-align:center;">Contact Founder</a>
+        </div>
+      </div>
+
+      <!-- COMPLETE FEATURE COMPARISON MATRIX (CHECKMARKS & CROSSES) -->
+      <div style="margin-top:38px;">
+        <h3 style="font-size:1.25rem;margin-bottom:8px;letter-spacing:-0.01em;">Detailed Plan Feature Matrix</h3>
+        <p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">Compare exact feature availability, automation boundaries, and enterprise governance capabilities across tiers.</p>
+
+        <div class="panel" style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:40%;">Feature &amp; Capability</th>
+                <th style="width:20%;text-align:center;">Community (Free)</th>
+                <th style="width:20%;text-align:center;color:var(--emerald);">Pro Team ($10/mo)</th>
+                <th style="width:20%;text-align:center;">Enterprise</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>&lt; 2 ms Pure Rust CLI &amp; Pre-Push Hook</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>8 Stdio MCP Agent Tools (Cursor, Claude Code, Antigravity)</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Sticky PR Cost Delta &amp; Developer Wait-Time Comments</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>All 7 CI Providers (227+ Verified SKUs &amp; Ceilings)</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>0-Clone Public GitHub Repo Audits</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Surgical Pipeline <code>shrink</code> (Matrix deduplication &amp; cancel rules)</strong></td>
+                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Native Tooling <code>accelerate</code> (uv, ruff, oxlint, biome injection)</strong></td>
+                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Architecture <code>migrate</code> (ARM64 &amp; Cloud Spot right-sizing)</strong></td>
+                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
+                <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Slack Workspace Bot &amp; Interactive Block Kit Receipts</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Linear Cycles &amp; Engineering Initiatives Sync</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>365-Day Historical Trend Ledger &amp; Repository Index</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓ (Up to 15 Repos)</td>
+                <td style="text-align:center;color:var(--emerald);">✓ (Unlimited)</td>
+              </tr>
+              <tr>
+                <td><strong>Real-Time 1.5&times; Spend Velocity Anomaly Webhooks</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Shareable Unlisted Executive FinOps URLs (<code>/r/&lt;id&gt;</code>)</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Org-Wide PR Hard Budget Enforce Gates</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>AI Agent Assertion-Guard Anti-Tampering Shield</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Speculative Merge Queue Bisecting &amp; Optimization</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr>
+                <td><strong>Custom Self-Hosted Runner &amp; Private VPC Rate Cards</strong></td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
