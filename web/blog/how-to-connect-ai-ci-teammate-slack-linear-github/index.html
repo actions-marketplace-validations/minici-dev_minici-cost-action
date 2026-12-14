@@ -137,7 +137,8 @@ jobs:
         This equips your agent with 8 specialized tools:
       </p>
       <ul>
-        <li><code>minici_breakdown</code>: Deep inspection of all 7 CI providers and 227+ runner SKUs.</li>
+        <li><code>minici_ask</code>: Natural-language AI FinOps query router (e.g. <em>"How do I reduce our CI spend by 40%?"</em>).</li>
+        <li><code>minici_breakdown</code>: Deep inspection of all 7 CI providers and 227+ runner SKUs in &lt; 2 ms.</li>
         <li><code>minici_shrink</code>: Comment-preserving matrix deduplication and cancel-in-progress injection.</li>
         <li><code>minici_accelerate</code>: Toolchain speedups (injecting <code>uv</code>, <code>ruff</code>, <code>biome</code>).</li>
         <li><code>minici_migrate</code>: Safe runner right-sizing to ARM64 and Spot instances.</li>
@@ -146,7 +147,25 @@ jobs:
 
       <hr />
 
-      <h2>3. Slack Workspace Bot: Friday FinOps Digests &amp; Anomaly Webhooks</h2>
+      <h2>3. 1-Click Surgical Execution (Zero Invites or Onboarding Friction)</h2>
+      <p>
+        Unlike legacy enterprise platforms that require organization invites, browser seat assignments, or complex team onboarding, MiniCI executes immediately with single-command friction:
+      </p>
+      <pre><code># 1. Ask natural-language FinOps questions locally
+minici ask "Where are our biggest matrix bottlenecks?"
+
+# 2. Apply comment-preserving matrix deduplication
+minici shrink --path . --write
+
+# 3. Inject high-speed Rust tooling into workflows
+minici accelerate --rust-tools --write
+
+# 4. Migrate eligible jobs to high-efficiency ARM64 runners
+minici migrate --to github-arm64 --write</code></pre>
+
+      <hr />
+
+      <h2>4. Slack Workspace Bot: Friday FinOps Digests &amp; Anomaly Webhooks</h2>
       <p>
         Keep engineering leads and DevOps teams aligned without logging into complex cloud billing consoles. MiniCI sends structured Block Kit receipts:
       </p>
@@ -158,7 +177,7 @@ minici notify --slack-hook $SLACK_WEBHOOK_URL --alert-on-velocity-spike 1.5</cod
 
       <hr />
 
-      <h2>4. Linear Cycles Integration: Mapping Compute to Sprint Milestones</h2>
+      <h2>5. Linear Cycles Integration: Mapping Compute to Sprint Milestones</h2>
       <p>
         Connect CI compute spend directly to your team's Linear engineering initiatives and sprint cycles:
       </p>
