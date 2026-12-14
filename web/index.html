@@ -285,7 +285,6 @@
       </div>
       <nav class="links">
         <a href="#teammate">AI Teammate</a>
-        <a href="#comparison">Compare</a>
         <a href="#demo">Walkthrough</a>
         <a href="#calculator">Calculator</a>
         <a href="#faq">FAQ</a>
@@ -523,62 +522,7 @@
       </div>
     </section>
 
-    <!-- 2.5 ARCHITECTURAL COMPARISON MATRIX -->
-    <section class="section" id="comparison">
-      <h2>Architectural Comparison</h2>
-      <p class="sub">Hardware runners focus on raw execution speed. MiniCI eliminates pipeline waste, PR cost drift, and architectural inefficiency before jobs run.</p>
 
-      <div class="panel" style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Feature / Dimension</th>
-              <th style="color:var(--emerald);">MiniCI (AI Era Teammate)</th>
-              <th>Hosted Runner Hardware</th>
-              <th>Cloud Infrastructure FinOps</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Primary Objective</strong></td>
-              <td style="color:var(--emerald);"><strong>Prevent CI matrix waste &amp; deliver 1-click YAML fixes</strong></td>
-              <td>Provide alternative hosted compute VMs</td>
-              <td>Estimate Terraform / Cloud resource bills</td>
-            </tr>
-            <tr>
-              <td><strong>Execution Latency</strong></td>
-              <td style="color:var(--emerald);"><strong>&lt; 2 ms (Pure Rust CLI / Edge Engine)</strong></td>
-              <td>Minutes (cloud runner boot)</td>
-              <td>Seconds (API cloud fetch)</td>
-            </tr>
-            <tr>
-              <td><strong>PR Cost &amp; Wait-Time Delta</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ Sticky GitHub PR Comment on every push</strong></td>
-              <td>✗ Post-run dashboard only</td>
-              <td>✓ Terraform plan delta</td>
-            </tr>
-            <tr>
-              <td><strong>AI Agent &amp; MCP Integration</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ 8 Stdio MCP Tools for agentic coding</strong></td>
-              <td>✗ None (Hardware only)</td>
-              <td>✗ CLI / CI only</td>
-            </tr>
-            <tr>
-              <td><strong>Cross-Platform IR Translation</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ Translates between 7 CI engines preserving YAML comments</strong></td>
-              <td>✗ Proprietary runner engine</td>
-              <td>✗ N/A</td>
-            </tr>
-            <tr>
-              <td><strong>Security &amp; Permissions</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ <code>Contents: None</code> (0 source egress)</strong></td>
-              <td>Requires full build execution permissions</td>
-              <td>Requires cloud credentials &amp; Terraform code</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
 
     <!-- 3. INTERACTIVE CALCULATOR -->
     <section class="section" id="calculator">
