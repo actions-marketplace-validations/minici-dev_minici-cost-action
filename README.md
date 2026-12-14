@@ -372,6 +372,22 @@ Expose all 8 deterministic CI FinOps tools (`minici_breakdown`, `minici_diff`, `
 
 ---
 
+## MiniCI Suite Roadmap & Enterprise Capabilities
+
+MiniCI is evolving from sub-millisecond PR cost diffing into the unified **MiniCI Autonomous CI/CD FinOps & Integrity Suite**:
+
+| Stage & Engine | What It Solves | Open Source (Community) vs. Enterprise | Latency & Mechanism |
+| :--- | :--- | :--- | :--- |
+| **1. yaml-fixer**<br>*(Config FinOps & Sec)* | Auto-rewrites CI YAML (not just lints) with 100+ FinOps runner/cache rules + live SKU cost math | **Community:** 10 core optimization rules & dry-run diffs<br>**Enterprise:** 100+ automated rewrite rules, custom VPC rate cards & auto-commit | `< 1 ms`<br>Comment-preserving AST engine |
+| **2. tia**<br>*(Test Impact Analysis)* | Zero-build-system-rewrite test selection; only executes tests affected by git diff | **Community:** Git diff path-filter rules<br>**Enterprise:** Dynamic runtime audit hooks + Linux eBPF trace correlation | `< 1 ms`<br>Rust AST + kernel audit hooks |
+| **3. hermit**<br>*(Determinism & Static Cleanup)* | Unifies OS clock/RNG freeze, deadlock/leak audit, and stale feature flag test cleanup | **Community:** Static concurrency & stale test audits<br>**Enterprise:** Sandboxed OS clock/RNG virtualization & automated cleanup patches | `< 2 ms`<br>Static audit + LD_PRELOAD freeze |
+| **4. assertion-guard**<br>*(Anti-Cheat PR Guard)* | Prevents AI coding agents from "cheating" by deleting assertions or disabling tests to pass CI | **Community:** PR diff assertion drop detection & warnings<br>**Enterprise:** Bytecode/AST invariant enforcement & hard CI blocking | `< 1 ms`<br>Pure-Rust AST diff scanner |
+| **5. flaky**<br>*(Flake Diagnosis & Auto-Patch)* | Uses eBPF kernel tracing to spot port/file collisions and emits auto-cleanup patches | **Community:** Statistical flake detection & retry analytics<br>**Enterprise:** Live eBPF kernel collision trace & auto-patch generator | `< 5 ms`<br>Kernel ring-buffer eBPF hooks |
+| **6. triage & compress**<br>*(Log Compression & Local LLM)* | Compresses 50k lines of CI logs by 90% and correlates git diff with local Ollama/SLM | **Community:** Sub-millisecond log deduplication & error isolation<br>**Enterprise:** Local Ollama / zero-egress LLM root-cause explanation | `< 0.4 ms`<br>Entropy log token compressor |
+| **7. bisector**<br>*(In-Memory Merge Queue)* | Merges and conflict-checks PRs speculatively in memory before spinning up expensive cloud runners | **Community:** Fast local speculative git merge checks<br>**Enterprise:** High-throughput in-memory merge queue & flake-resistant bisect | `< 5 ms`<br>In-memory tree virtualizer |
+
+---
+
 ## Action Inputs & Outputs
 
 | Input | Default | Description |

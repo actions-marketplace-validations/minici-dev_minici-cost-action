@@ -2452,8 +2452,25 @@ export default {
       const evType = String(ev.type || "");
       const data = ev.data || {};
       const isAgentSession = evType === "AgentSessionEvent";
-      const promptText = String(data.prompt || data.body || ev.prompt || "");
-      const parsedCmd = parseOmnichannelAtMiniciCommand(promptText, !isAgentSession);
+      const parentIssue = data.issue || {};
+      const promptText = String(
+        data.prompt ||
+        data.body ||
+        data.description ||
+        data.title ||
+        (data.comment && data.comment.body) ||
+        parentIssue.title ||
+        parentIssue.description ||
+        ev.prompt ||
+        ""
+      );
+      let parsedCmd = parseOmnichannelAtMiniciCommand(promptText, !isAgentSession);
+      if (!parsedCmd && /minici|breakdown/i.test(promptText)) {
+        const repoMatch = promptText.match(/(?<![\w.-])([A-Za-z0-9_.-]{1,39}\/[A-Za-z0-9_.-]{1,100})(?![\w.-])/);
+        if (repoMatch) {
+          parsedCmd = { action: "breakdown", repoSlug: repoMatch[1], explicitRepo: true };
+        }
+      }
       if (!parsedCmd) {
         return new Response(JSON.stringify({ ok: true, ignored: true, reason: "no_minici_invocation" }), {
           headers: { "content-type": "application/json; charset=utf-8" }
@@ -2462,7 +2479,11 @@ export default {
       const fallbackRepo = String(data.repository || (env && env.DEFAULT_REPO_SLUG) || "owner/repo");
       const reply = await buildOmnichannelMiniciReply(parsedCmd, fallbackRepo, env, ctx);
       let linearCommentPosted = false;
-      const issueId = data.issueId || (data.issue && data.issue.id);
+      const issueId =
+        data.issueId ||
+        (data.issue && data.issue.id) ||
+        (data.comment && data.comment.issueId) ||
+        data.id;
       if (env && env.LINEAR_API_KEY && issueId) {
         const gqlResp = await fetch("https://api.linear.app/graphql", {
           method: "POST",

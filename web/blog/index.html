@@ -13,7 +13,7 @@
   <meta property="og:description" content="Empirical CI/CD cost benchmarks across 10 world-scale GitHub repositories, Cloud IaC + MiniCI workflows, and 6 runner providers." />
   <meta property="og:url" content="https://minici.dev/blog/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/web/social-preview-1280x640.png" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "headline": "CI/CD FinOps Engineering Benchmarks & Guides", "description": "Empirical CI/CD cost benchmarks across 10 world-scale GitHub repositories, Cloud IaC + MiniCI workflows, and 6 runner providers.", "datePublished": "2026-11-21", "author": {"@type": "Organization", "name": "MiniCI", "url": "https://github.com/minici-dev"}, "publisher": {"@type": "Organization", "name": "MiniCI", "url": "https://minici.dev"}, "url": "https://minici.dev/blog/", "keywords": "CI/CD FinOps, GitHub Actions cost benchmark, MiniCI, reduce GitHub Actions bill"}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Blog", "headline": "CI/CD FinOps Engineering Benchmarks & Guides", "description": "Empirical CI/CD cost benchmarks across 10 world-scale GitHub repositories, Cloud IaC + MiniCI workflows, and 6 runner providers.", "datePublished": "2026-11-21", "author": {"@type": "Person", "name": "Aamir Raza", "url": "https://github.com/Aamir-raza-1"}, "publisher": {"@type": "Organization", "name": "MiniCI", "url": "https://minici.dev"}, "url": "https://minici.dev/blog/", "keywords": "CI/CD FinOps, GitHub Actions cost benchmark, MiniCI, reduce GitHub Actions bill"}</script>
   <style>
 :root {
   --bg: #07090e; --card: #0d121b; --card-alt: #121926; --border: #1e293b;
@@ -81,6 +81,41 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 0.84re
       <h1>MiniCI Engineering &amp; CI/CD FinOps Benchmarks</h1>
       <p style="font-size:1.05rem;">Reproducible CI/CD cost benchmarks across world-scale open-source repositories, Cloud IaC + CI/CD shift-left workflows, and hardware-matched runner ecosystems.</p>
       <div style="margin-top:32px;">
+        <a class="card-post" href="/blog/why-we-built-minici-7-engines-ai-cicd-lifecycle/">
+          <span class="pill">Architecture &bull; AI CI/CD Lifecycle &bull; 9 min read</span>
+          <h2>Why We Built MiniCI: The 7 Autonomous CI/CD Engines for the AI Pull Request Storm</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">Why AI coding agents break traditional CI/CD, how MiniCI unifies 7 sub-millisecond engines with local Ollama, and where each fits across the software delivery lifecycle.</p>
+        </a>
+        <a class="card-post" href="/blog/cut-github-actions-compute-waste-with-surgical-shrink/">
+          <span class="pill">FinOps &bull; Pipeline Optimization &bull; 6 min read</span>
+          <h2>How to Cut 30–50% of GitHub Actions Compute Waste with Surgical Pipeline Shrink</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">Eliminate redundant matrix combinations, inject cancel-in-progress concurrency rules, and stop paying whole-minute rounding taxes on quick checks.</p>
+        </a>
+        <a class="card-post" href="/blog/accelerate-ci-toolchains-with-native-rust-tooling/">
+          <span class="pill">Performance &bull; Toolchain Migration &bull; 5 min read</span>
+          <h2>Accelerate CI Toolchains 10&times; with Native Tooling (uv, ruff, oxlint, biome)</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">Replace slow legacy Python/JS setup actions with ultra-fast native binaries, eliminating cold-start package manager overhead.</p>
+        </a>
+        <a class="card-post" href="/blog/safe-ci-architecture-migration-arm64/">
+          <span class="pill">Architecture &bull; Cloud Economics &bull; 6 min read</span>
+          <h2>Safe CI Architecture Migration: Right-Sizing Compute to ARM64 for 37% Instant Savings</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">How MiniCI automatically validates test suites and right-sizes eligible x86_64 workflows to ARM64 runners across all major CI providers.</p>
+        </a>
+        <a class="card-post" href="/blog/preventing-ai-test-cheating-assertion-guard/">
+          <span class="pill">Enterprise Security &bull; Test Integrity &bull; 7 min read</span>
+          <h2>Preventing AI Test Cheating: Assertion-Guard vs. Mutation Testing on PR Diffs</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">Detect weakened test assertions, deleted invariants, and mock-stubbed validation checks in AI-generated PRs in &lt; 1 ms without slow mutation suites.</p>
+        </a>
+        <a class="card-post" href="/blog/zero-egress-ci-log-triage-local-ollama/">
+          <span class="pill">Security &bull; Observability &bull; 8 min read</span>
+          <h2>Sub-Millisecond Zero-Egress CI Log Triage with Local Ollama SLMs</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">Compress 50,000 lines of messy CI build logs by 90% in &lt; 0.4 ms and diagnose root causes using local on-premise Ollama models with zero cloud egress.</p>
+        </a>
+        <a class="card-post" href="/blog/how-to-connect-ai-ci-teammate-slack-linear-github/">
+          <span class="pill">AI CI Teammate &bull; Setup Guide &bull; 8 min read</span>
+          <h2>How to Connect MiniCI as Your AI CI Teammate: GitHub, Slack, Linear &amp; IDE MCP Agents</h2>
+          <p style="margin:0;color:var(--muted);font-size:0.94rem;">Step-by-step architecture and configuration guide to connecting MiniCI across GitHub PR bots, Slack workspace channels, Linear cycle tracking, and 8 stdio JSON-RPC MCP tools.</p>
+        </a>
         <a class="card-post" href="/blog/github-actions-cost-benchmark-10-largest-open-source-repos/">
   <span class="pill">Empirical Benchmark • 10 World-Scale Repos • 6 min read</span>
   <h2>Benchmarking GitHub Actions Costs Across 10 of the World&#x27;s Largest Repositories with MiniCI</h2>
@@ -99,7 +134,7 @@ footer { border-top: 1px solid var(--border); padding: 32px 0; font-size: 0.84re
 
   </main>
   <footer class="container">
-    <span>Built in pure Rust by the <a href="https://github.com/minici-dev">MiniCI maintainers</a> • Apache-2.0</span>
+    <span>Built by MiniCI Maintainers &amp; Developers • Apache-2.0</span>
     <span><a href="/">Home</a> • <a href="/blog/">Blog</a> • <a href="https://polar.sh/minici/portal">Customer Portal</a> • <a href="https://github.com/minici-dev/minici-cost-action">GitHub</a></span>
   </footer>
 </body>
