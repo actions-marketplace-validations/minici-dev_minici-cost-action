@@ -64,6 +64,48 @@
       }
     ]
   }
+    const homeForm = document.getElementById('homeContactForm');
+    if (homeForm) {
+      homeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('homeSubmitBtn');
+        const status = document.getElementById('homeFormStatus');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+          const res = await fetch(homeForm.action, {
+            method: 'POST',
+            body: new FormData(homeForm),
+            headers: { 'Accept': 'application/json' }
+          });
+          if (res.ok) {
+            status.style.display = 'block';
+            status.style.background = 'rgba(16, 185, 129, 0.15)';
+            status.style.color = '#34d399';
+            status.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+            status.innerHTML = '✓ <strong>Message Sent!</strong> The MiniCI team will contact you within 24 hours.';
+            homeForm.reset();
+          } else {
+            throw new Error('Failed');
+          }
+        } catch (err) {
+          const email = encodeURIComponent(document.getElementById('homeEmail').value);
+          const comp = encodeURIComponent(document.getElementById('homeCompany').value);
+          const int = encodeURIComponent(document.getElementById('homeInterest').value);
+          const msg = encodeURIComponent(document.getElementById('homeMsg').value);
+          window.location.href = `mailto:team@minici.dev?subject=MiniCI Enterprise Inquiry (${comp})&body=Email: ${email}%0D%0ACompany: ${comp}%0D%0AInterest: ${int}%0D%0A%0D%0AMessage:%0D%0A${msg}`;
+          status.style.display = 'block';
+          status.style.background = 'rgba(56, 189, 248, 0.15)';
+          status.style.color = '#38bdf8';
+          status.style.border = '1px solid rgba(56, 189, 248, 0.3)';
+          status.innerHTML = 'Opening email client to send to team@minici.dev...';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = 'Send Enterprise Inquiry &rarr;';
+        }
+      });
+    }
   </script>
   <style>
     :root[data-theme="dark"] {
@@ -280,17 +322,24 @@
   <header>
     <div class="container nav">
       <div class="brand">
+        <img src="/minici-icon.svg" width="28" height="28" alt="MiniCI" style="display:inline-block;vertical-align:middle;margin-right:6px;" />
         <span>MiniCI</span>
         <span class="pill">&lt; 2 ms Pure Rust • AI CI Teammate • 1-Click Fixes</span>
       </div>
       <nav class="links">
+        <a href="https://github.com/marketplace/actions/minici-ci-cd-cost-breakdown-pr-diff-quota-receipt" target="_blank" rel="noopener" style="color:var(--emerald);font-weight:700;display:inline-flex;align-items:center;gap:4px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Marketplace Action
+        </a>
+        <a href="/setup-github-app.html" style="color:var(--sky);font-weight:600;">Connect GitHub App</a>
         <a href="#teammate">AI Teammate</a>
         <a href="#demo">Walkthrough</a>
         <a href="#calculator">Calculator</a>
-        <a href="#faq">FAQ</a>
         <a href="#pricing">Pricing</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="/contact/" style="color:var(--sky);font-weight:600;">Contact</a>
         <a href="/blog/">Blog</a>
-        <a href="https://polar.sh/minici/portal" style="color:var(--emerald);font-weight:600;">Customer Portal</a>
+        <a href="https://polar.sh/minici/portal" style="color:var(--emerald);font-weight:600;">Portal</a>
         <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Theme">☀️ Light</button>
       </nav>
     </div>
@@ -308,6 +357,16 @@
       <div class="cmd-box">
         <code id="installCmd">curl -fsSL https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/scripts/install.sh | bash</code>
         <button class="btn" onclick="copyCmd('installCmd', this)">Copy 10s Install</button>
+      </div>
+
+      <div style="display:flex;justify-content:center;gap:12px;margin:16px 0 28px;flex-wrap:wrap;">
+        <a href="https://github.com/marketplace/actions/minici-ci-cd-cost-breakdown-pr-diff-quota-receipt" target="_blank" rel="noopener" class="btn" style="display:inline-flex;align-items:center;gap:8px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Add to GitHub Actions (Marketplace) &rarr;
+        </a>
+        <a href="/setup-github-app.html" class="btn btn-secondary" style="display:inline-flex;align-items:center;gap:8px;">
+          ⚡ Connect GitHub App / Bot (1-Click)
+        </a>
       </div>
 
       <div class="video-wrap">
@@ -344,13 +403,19 @@
               </span>
               <span class="badge-status">LIVE &amp; READY</span>
             </div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#93c5fd;">
+              <span style="color:var(--emerald);">[PR #142]</span> +$402.69/mo compute delta detected<br>
+              <span style="color:var(--muted);">&bull; release.yml [macos-latest]</span> 10&times; cost multiplier<br>
+              <span style="color:var(--sky);">&bull; 1-Click Fix:</span> @minici shrink --write
+            </div>
             <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
               Auto-posts sticky PR cost deltas, flags matrix explosions, and provides 8 stdio JSON-RPC MCP tools for Claude Code, Cursor, and Antigravity.
             </p>
             <pre>minici mcp # JSON-RPC 2.0</pre>
           </div>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
-            <button class="btn" style="width:100%;text-align:center;" onclick="copyCmd('mcpSnippet', this)"><span id="mcpSnippet" style="display:none;">{"mcpServers":{"minici":{"command":"minici","args":["mcp"]}}}</span>⚡ Copy MCP Config (1-Click)</button>
+            <a href="https://github.com/marketplace/actions/minici-ci-cd-cost-breakdown-pr-diff-quota-receipt" target="_blank" rel="noopener" class="btn" style="width:100%;text-align:center;">📦 Install GitHub Action</a>
+            <button class="btn btn-secondary" style="width:100%;text-align:center;" onclick="copyCmd('mcpSnippet', this)"><span id="mcpSnippet" style="display:none;">{"mcpServers":{"minici":{"command":"minici","args":["mcp"]}}}</span>⚡ Copy MCP Config (1-Click)</button>
             <a href="/blog/how-to-connect-ai-ci-teammate-slack-linear-github/" style="font-size:0.78rem;color:var(--sky);text-align:center;text-decoration:none;">📖 Read GitHub &amp; MCP Guide →</a>
           </div>
         </div>
@@ -366,6 +431,11 @@
                 <strong style="font-size:1.1rem;">Linear Cycles &amp; Issues</strong>
               </span>
               <span class="badge-status">LIVE &amp; READY</span>
+            </div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#cbd5e1;">
+              <span style="color:var(--sky);">[ENG-842]</span> Migrate CI to ARM64<br>
+              <span style="color:var(--emerald);">&bull; Cycle 24 Target:</span> -$1,240/mo CI spend<br>
+              <span style="color:var(--muted);">&bull; Sync Status:</span> Automated Milestone Linked
             </div>
             <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
               Sync sprint cycle milestones and associate CI compute velocity directly with Linear engineering issues and initiatives.
@@ -390,6 +460,11 @@
               </span>
               <span class="badge-status">LIVE &amp; READY</span>
             </div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#fde047;">
+              <span>#ci-finops-alerts (MiniCI Bot):</span><br>
+              <span style="color:var(--text);">&bull; Friday Digest: 48 PRs processed</span><br>
+              <span style="color:var(--emerald);">&bull; Saved this week: $814.20 compute</span>
+            </div>
             <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
               Block Kit interactive channel receipts, Friday team digests, and real-time 1.5&times; spend velocity anomaly alert webhooks.
             </p>
@@ -412,6 +487,11 @@
                 <strong style="font-size:1.1rem;">8 Stdio MCP Agent Tools</strong>
               </span>
               <span class="badge-status">LIVE &amp; READY</span>
+            </div>
+            <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#a7f3d0;">
+              <span>Agent Tool Call: <code>minici_shrink()</code></span><br>
+              <span style="color:var(--muted);">&bull; Input:</span> <code>{"path": "."}</code><br>
+              <span style="color:var(--emerald);">&bull; Result:</span> 3 duplicate shards pruned
             </div>
             <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
               Autonomous agent tool suite: <code>breakdown</code>, <code>shrink</code>, <code>accelerate</code>, <code>migrate</code>, <code>ask</code>, <code>diff</code>.
@@ -566,12 +646,12 @@
               <strong id="kpiVolume">20,000 mins</strong>
             </div>
             <div class="kpi">
-              <span>GitHub Actions (2026 Rate)</span>
+              <span>GitHub Actions (Standard)</span>
               <strong id="kpiGh">$240.00/mo</strong>
             </div>
             <div class="kpi">
-              <span>High-Speed / Cloud Spot</span>
-              <strong id="kpiSpot">$160 / $56</strong>
+              <span style="color:var(--emerald);">Est. Savings with MiniCI</span>
+              <strong id="kpiSavings" style="color:var(--emerald);">$168.00/mo (70%)</strong>
             </div>
           </div>
 
@@ -590,7 +670,38 @@
       </div>
     </section>
 
-    <!-- 4. QUICKSTART -->
+    <!-- 3.5 ENTERPRISE TRUST & SECURITY GOVERNANCE -->
+    <section class="section" id="security" style="margin-top:20px;">
+      <h2>Enterprise Trust &amp; Zero-Egress Security</h2>
+      <p class="sub">Built for strict infosec and compliance environments. MiniCI runs entirely on your infrastructure with zero external network egress.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));gap:18px;margin-top:24px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="color:var(--emerald);font-weight:700;font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <span>🛡️ 0 Code Egress &amp; 0 Storage</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;">MiniCI only reads workflow ASTs (<code>.github/workflows</code>). Source code, application logic, and environmental secrets are never read, stored, or transmitted to any third-party server.</p>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="color:var(--sky);font-weight:700;font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <span>⚡ Pure Rust Stdlib (0 Crates)</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;">Compiled directly against the Rust standard library with zero third-party dependencies. Eliminates supply chain risks, dependency typosquatting, and binary bloat.</p>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="color:var(--emerald);font-weight:700;font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <span>🔒 Least-Privilege GitHub Permissions</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;">Runs with <code>contents: read</code> strictly on workflow files and <code>pull-requests: write</code> to post sticky PR summaries. Fail-open (<code>exit 0</code>) ensures CI pipelines never break unexpectedly.</p>
+        </div>
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="color:var(--sky);font-weight:700;font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+            <span>🤖 Local SLM / Ollama Zero-Cloud</span>
+          </div>
+          <p style="color:var(--muted);font-size:0.88rem;line-height:1.5;">Log triage and failure diagnostics execute on host-local Ollama / SLM instances. Proprietary build logs never leave your private VPC or runner boundary.</p>
+        </div>
+      </div>
+    </section>
     <section class="section" id="quickstart">
       <h2>Run Locally or in GitHub Actions in 30 Seconds</h2>
       <p class="sub">Zero configuration files required. Always exits with Code 0 so it never blocks a developer push.</p>
@@ -722,145 +833,307 @@ minici shrink --rust-tools --write</pre>
             <strong>Enterprise</strong>
             <div class="price-num">Let's Talk</div>
             <ul class="price-list">
-              <li>✓ <strong>Everything in Pro</strong>, plus:</li>
-              <li>✓ <strong>eBPF-Based Flaky Test Isolation</strong> (Phase 2 Preview)</li>
-              <li>✓ <strong>AI Agent Assertion-Guard Anti-Tampering</strong></li>
-              <li>✓ <strong>Speculative Merge Queue Bisecting</strong></li>
-              <li>✓ <strong>Org-Wide PR Budget Enforce Gates</strong></li>
-              <li>✓ <strong>Custom Private Runner &amp; VPC Rate Cards</strong></li>
+              <li>✓ <strong>Everything in Pro Team</strong>, plus:</li>
+              <li>✓ <strong>The Pipeline Architect (<code>minici-yaml-fixer</code>)</strong> — Pre-execution YAML FinOps &amp; DevSecOps auto-rewriter</li>
+              <li>✓ <strong>The Blast-Radius Gatekeeper (<code>minici-tia</code>)</strong> — &lt;1 ms AST &amp; eBPF test selection (skips ~80% unrelated tests)</li>
+              <li>✓ <strong>The Deterministic Sandbox (<code>minici-hermit</code>)</strong> — Clock/RNG freeze, leak audit &amp; stale flag cleanup</li>
+              <li>✓ <strong>The Integrity Lie-Detector (<code>minici-assertion-guard</code>)</strong> — Blocks AI test tampering, muted assertions &amp; cheat diffs</li>
+              <li>✓ <strong>The Flake &amp; Kernel Detective (<code>minici-flaky</code>)</strong> — eBPF port/file collision isolation &amp; auto-patching</li>
+              <li>✓ <strong>The Instant Triage Nurse (<code>minici-triage</code>)</strong> — 90% log compression in &lt;0.4 ms + local Ollama root-cause verdict</li>
+              <li>✓ <strong>The Zero-Cost Traffic Controller (<code>minici-bisector</code>)</strong> — In-memory 16-PR batch merge queue ($0 compute)</li>
+              <li>✓ <strong>Org-Wide PR Hard Budget Enforce Gates &amp; Custom VPC Rate Cards</strong></li>
             </ul>
           </div>
-          <a href="mailto:team@minici.dev?subject=MiniCI%20Enterprise%20Inquiry" class="btn btn-secondary" style="text-align:center;">Contact Enterprise Team</a>
+          <a href="/contact/" class="btn btn-secondary" style="text-align:center;">Contact Enterprise Team</a>
         </div>
       </div>
 
-      <!-- COMPLETE FEATURE COMPARISON MATRIX (ON-DEMAND COLLAPSIBLE ACCORDION) -->
-      <details style="margin-top:32px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;">
-        <summary style="font-weight:700;font-size:1.05rem;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;">
-          <span style="display:flex;align-items:center;gap:10px;">
-            <span>📋 Compare Complete Plan Feature Matrix &amp; Limits</span>
-          </span>
-          <span class="pill" style="font-size:0.75rem;cursor:pointer;">Click to Expand</span>
-        </summary>
-        <p style="color:var(--muted);font-size:0.88rem;margin:14px 0 16px;">Compare exact feature availability, automation boundaries, and enterprise governance capabilities across tiers.</p>
+      <!-- COMPLETE FEATURE COMPARISON MATRIX (OPEN BY DEFAULT) -->
+      <div style="margin-top:40px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:1.2rem;color:var(--text);">📋 Complete Plan Feature Comparison &amp; Limits</h3>
+          <span class="pill" style="font-size:0.75rem;">All Tiers Included</span>
+        </div>
+        <p style="color:var(--muted);font-size:0.88rem;margin-bottom:18px;">Compare exact feature availability, automation boundaries, and enterprise governance capabilities across tiers.</p>
 
-        <div class="panel" style="overflow-x:auto;background:var(--card-alt);padding:14px;border-radius:8px;">
-          <table>
+        <div style="overflow-x:auto;background:var(--card-alt);padding:14px;border-radius:8px;border:1px solid var(--border);">
+          <table style="width:100%;border-collapse:collapse;font-size:0.86rem;">
             <thead>
-              <tr>
-                <th style="width:40%;">Feature &amp; Capability</th>
-                <th style="width:20%;text-align:center;">Community (Free)</th>
-                <th style="width:20%;text-align:center;color:var(--emerald);">Pro Team ($10/mo)</th>
-                <th style="width:20%;text-align:center;">Enterprise</th>
+              <tr style="border-bottom:1px solid var(--border);">
+                <th style="width:40%;padding:10px 12px;text-align:left;color:var(--muted);">Feature &amp; Capability</th>
+                <th style="width:20%;padding:10px 12px;text-align:center;color:var(--muted);">Community (Free)</th>
+                <th style="width:20%;padding:10px 12px;text-align:center;color:var(--emerald);">Pro Team ($10/mo)</th>
+                <th style="width:20%;padding:10px 12px;text-align:center;color:var(--sky);">Enterprise</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td><strong>&lt; 2 ms Pure Rust CLI &amp; Pre-Push Hook</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>&lt; 2 ms Pure Rust CLI &amp; Pre-Push Hook</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>8 Stdio MCP Agent Tools (Cursor, Claude Code, Antigravity)</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>8 Stdio MCP Agent Tools (Cursor, Claude Code, Antigravity)</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>Sticky PR Cost Delta &amp; Developer Wait-Time Comments</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Sticky PR Cost Delta &amp; Developer Wait-Time Comments</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>All 7 CI Providers (227+ Verified SKUs &amp; Ceilings)</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>All 7 CI Providers (227+ Verified SKUs &amp; Ceilings)</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>0-Clone Public GitHub Repo Audits</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>0-Clone Public GitHub Repo Audits</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>Surgical Pipeline <code>shrink</code> (Matrix deduplication &amp; cancel rules)</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Surgical Pipeline <code>shrink</code> (Matrix deduplication &amp; cancel rules)</strong></td>
                 <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
               </tr>
-              <tr>
-                <td><strong>Native Tooling <code>accelerate</code> (uv, ruff, oxlint, biome injection)</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Native Tooling <code>accelerate</code> (uv, ruff, oxlint, biome injection)</strong></td>
                 <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
               </tr>
-              <tr>
-                <td><strong>Architecture <code>migrate</code> (ARM64 &amp; Cloud Spot right-sizing)</strong></td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Architecture <code>migrate</code> (ARM64 &amp; Cloud Spot right-sizing)</strong></td>
                 <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
               </tr>
-              <tr>
-                <td><strong>Slack Workspace Bot &amp; Interactive Block Kit Receipts</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Slack Workspace Bot &amp; Interactive Block Kit Receipts</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>Linear Cycles &amp; Engineering Initiatives Sync</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Linear Cycles &amp; Engineering Initiatives Sync</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>365-Day Historical Trend Ledger &amp; Repository Index</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>365-Day Historical Trend Ledger &amp; Repository Index</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓ (Up to 15 Repos)</td>
                 <td style="text-align:center;color:var(--emerald);">✓ (Unlimited)</td>
               </tr>
-              <tr>
-                <td><strong>Real-Time 1.5&times; Spend Velocity Anomaly Webhooks</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Real-Time 1.5&times; Spend Velocity Anomaly Webhooks</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>Shareable Unlisted Executive FinOps URLs (<code>/r/&lt;id&gt;</code>)</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Shareable Unlisted Executive FinOps URLs (<code>/r/&lt;id&gt;</code>)</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
-              <tr>
-                <td><strong>Org-Wide PR Hard Budget Enforce Gates</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Pipeline Architect (<code>minici-yaml-fixer</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Pre-execution YAML FinOps &amp; DevSecOps rule rewriting</span></td>
+                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--emerald);">✓ Fully Enabled</td>
+                <td style="text-align:center;color:var(--emerald);">✓ Fully Enabled</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Blast-Radius Gatekeeper (<code>minici-tia</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">&lt;1 ms AST test impact selection (skips ~80% tests with 100% safety)</span></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Deterministic Sandbox (<code>minici-hermit</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Freezes OS clock/RNG, audits deadlocks/leaks, cleans stale feature flags</span></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Integrity Lie-Detector (<code>minici-assertion-guard</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Blocks AI test cheating (deleted asserts, assert True, @skip muting) in &lt;1 ms</span></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Flake &amp; Kernel Detective (<code>minici-flaky</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Linux eBPF kernel tracing for port/file collisions + instant 1s in-process retry</span></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Instant Triage Nurse (<code>minici-triage</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Compresses 50k log lines by 90% in &lt;0.4 ms + local Ollama SLM reasoning ($0 egress)</span></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>The Zero-Cost Traffic Controller (<code>minici-bisector</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">In-memory 16-PR batch merge queue in &lt;5 ms for $0 with binary bisection</span></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--emerald);">✓</td>
+              </tr>
+              <tr style="border-bottom:1px solid var(--border);">
+                <td style="padding:10px 12px;"><strong>Org-Wide PR Hard Budget Enforce Gates</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
               <tr>
-                <td><strong>AI Agent Assertion-Guard Anti-Tampering Shield</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
-                <td style="text-align:center;color:var(--muted);">—</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr>
-                <td><strong>Speculative Merge Queue Bisecting &amp; Optimization</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
-                <td style="text-align:center;color:var(--muted);">—</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr>
-                <td><strong>Custom Self-Hosted Runner &amp; Private VPC Rate Cards</strong></td>
-                <td style="text-align:center;color:var(--muted);">—</td>
-                <td style="text-align:center;color:var(--muted);">—</td>
+                <td style="padding:10px 12px;"><strong>Custom Self-Hosted Runner &amp; Private VPC Rate Cards</strong></td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
+                <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </details>
+      </div>
+    </section>
+
+    <!-- 6. ROADMAP & ENTERPRISE CAPABILITIES -->
+    <section class="section" id="roadmap">
+      <h2>MiniCI Suite Roadmap: 7 Engines for the AI CI/CD Era</h2>
+      <p class="sub">From sub-millisecond PR cost diffs to end-to-end CI/CD integrity, test selection, deterministic hermetic runs, and local zero-egress LLM triage.</p>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:18px;margin-top:24px;">
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">1. yaml-fixer</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 1 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">Config FinOps &amp; Security Auto-Rewriter</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Auto-rewrites YAML (not just lints) with 100+ FinOps runner, matrix deduplication, and cache rules + SKU cost math.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> Free dry-run diffs &bull; <span style="color:var(--sky);">Enterprise:</span> Auto-commit patches &amp; custom rate cards
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">2. tia</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 1 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">Test Impact Analysis (TIA)</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Zero-build-system-rewrite test selection using Rust AST parsing and runtime audit hooks to run only affected tests.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> Git path-based filtering &bull; <span style="color:var(--sky);">Enterprise:</span> eBPF runtime trace correlation
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">3. hermit</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 2 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">Determinism &amp; Static Audit</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Unifies OS clock/RNG freezing, deadlock/leak audits, and stale feature flag test cleanup in one binary.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> Static concurrency audits &bull; <span style="color:var(--sky);">Enterprise:</span> Virtualized clock/RNG sandboxing
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">4. assertion-guard</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 1 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">Anti-Cheat Diff Guard for AI PRs</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Runs in &lt;1 ms on PR diffs to stop AI coding agents from deleting assertions, weakening thresholds, or silencing checks.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> Diff assertion drop warnings &bull; <span style="color:var(--sky);">Enterprise:</span> Hard CI blocking &amp; invariant audit
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">5. flaky</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 5 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">Flake Diagnosis &amp; Auto-Patch</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Uses eBPF kernel tracing to spot port, file, and concurrency collisions, automatically emitting <code>.patch</code> fixes.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> Statistical flake metrics &bull; <span style="color:var(--sky);">Enterprise:</span> eBPF trace + auto-remediation patcher
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">6. triage &amp; compress</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 0.4 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">Log Compression &amp; Local LLM Root Cause</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Compresses 50k lines of CI logs by 90% in &lt;0.4 ms, correlates git diff, and queries local Ollama models with $0 egress.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> High-speed log deduplication &bull; <span style="color:var(--sky);">Enterprise:</span> Local Ollama / SLM root cause agent
+          </div>
+        </div>
+
+        <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;grid-column:1 / -1;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span class="pill" style="color:var(--emerald);">7. bisector</span>
+            <span style="font-size:0.75rem;font-family:var(--mono);color:var(--muted);">&lt; 5 ms</span>
+          </div>
+          <strong style="color:var(--text);font-size:1.05rem;">In-Memory Speculative Merge Queue</strong>
+          <p style="color:var(--muted);font-size:0.88rem;margin:8px 0 12px;">Merges and conflict-checks PRs speculatively in memory in &lt;5 ms for $0 before spinning up expensive cloud CI runners.</p>
+          <div style="font-size:0.8rem;border-top:1px solid var(--border);padding-top:8px;color:var(--text);">
+            <span style="color:var(--emerald);">Open Source:</span> Local merge conflict verification &bull; <span style="color:var(--sky);">Enterprise:</span> High-throughput cloud merge queue
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CONTACT US & ENTERPRISE INQUIRY FORM -->
+    <section class="section" id="contact" style="max-width:760px;margin-left:auto;margin-right:auto;">
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:32px;">
+        <h2 style="margin-bottom:8px;text-align:center;">Contact MiniCI Engineering &amp; Enterprise Sales</h2>
+        <p style="color:var(--muted);font-size:0.92rem;text-align:center;margin-bottom:24px;">Need custom private runner rate cards, enterprise security review, on-prem deployment, or proof-of-concept evaluation? Send us a note.</p>
+
+        <form id="homeContactForm" action="https://formspree.io/f/mqaebrvw" method="POST" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label style="display:block;font-size:0.84rem;color:var(--muted);margin-bottom:4px;">Work Email *</label>
+              <input type="email" id="homeEmail" name="email" required placeholder="you@company.com" style="width:100%;padding:10px 12px;background:var(--card-alt);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:0.9rem;" />
+            </div>
+            <div>
+              <label style="display:block;font-size:0.84rem;color:var(--muted);margin-bottom:4px;">Company / Team Size</label>
+              <input type="text" id="homeCompany" name="company" placeholder="Acme Inc. (25 devs)" style="width:100%;padding:10px 12px;background:var(--card-alt);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:0.9rem;" />
+            </div>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.84rem;color:var(--muted);margin-bottom:4px;">Primary Interest</label>
+            <select id="homeInterest" name="interest" style="width:100%;padding:10px 12px;background:var(--card-alt);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:0.9rem;">
+              <option value="enterprise-plan">MiniCI Enterprise Plan &amp; SLA</option>
+              <option value="custom-runners">Custom Private Cloud / VPC Runner Cards</option>
+              <option value="assertion-guard">AI Assertion-Guard / Anti-Tampering Shield</option>
+              <option value="ebpf-flaky">eBPF Flaky Test Isolation &amp; Auto-Patching</option>
+              <option value="triage-ollama">Zero-Egress Log Triage with Local Ollama</option>
+              <option value="other">General Inquiry / Pilot</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;font-size:0.84rem;color:var(--muted);margin-bottom:4px;">Message</label>
+            <textarea id="homeMsg" name="message" rows="4" placeholder="Tell us about your CI/CD setup (e.g. GitHub Actions with 50 workflows, high macOS runner spend, AI agent test tampering)..." style="width:100%;padding:10px 12px;background:var(--card-alt);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:0.9rem;resize:vertical;"></textarea>
+          </div>
+          <button type="submit" id="homeSubmitBtn" class="btn" style="width:100%;padding:12px;border:none;cursor:pointer;font-size:0.95rem;font-weight:700;">Send Enterprise Inquiry &rarr;</button>
+          <div id="homeFormStatus" style="display:none;padding:10px;border-radius:8px;font-size:0.84rem;text-align:center;"></div>
+          <div style="font-size:0.78rem;color:var(--muted);text-align:center;">Or email directly: <a href="mailto:team@minici.dev" style="color:var(--sky);">team@minici.dev</a> &bull; Response within 1 business day</div>
+        </form>
+      </div>
     </section>
 
   </main>
@@ -916,7 +1189,9 @@ minici shrink --rust-tools --write</pre>
 
       document.getElementById('kpiVolume').textContent = totalMins.toLocaleString() + ' mins';
       document.getElementById('kpiGh').textContent = '$' + ghBill.toFixed(2) + '/mo';
-      document.getElementById('kpiSpot').textContent = '$' + bsBill.toFixed(0) + ' / $' + spotBill.toFixed(0);
+      const savings = Math.max(0, ghBill - spotBill);
+      const savingsPct = ghBill > 0 ? Math.round((savings / ghBill) * 100) : 0;
+      document.getElementById('kpiSavings').textContent = '$' + savings.toFixed(2) + '/mo (' + savingsPct + '%)';
 
       const rows = [
         ['GitHub Actions (Jan 2026 Rates)', 'Per-job 1-min ceiling', '$' + p.gh.toFixed(4) + '/m', '$' + ghBill.toFixed(2)],
@@ -941,11 +1216,69 @@ minici shrink --rust-tools --write</pre>
     }
 
     recalc();
-    if (new URLSearchParams(window.location.search).get('checkout') === 'success') {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('checkout') === 'success') {
       const b = document.createElement('div');
-      b.style.cssText = 'background:#064e3b;border-bottom:1px solid #10b981;color:#ecfdf5;padding:12px 20px;text-align:center;font-size:0.92rem;';
+      b.style.cssText = 'background:#064e3b;border-bottom:1px solid #10b981;color:#ecfdf5;padding:12px 20px;text-align:center;font-size:0.92rem;position:sticky;top:0;z-index:100;';
       b.innerHTML = '✓ <strong>MiniCI Plan Activated!</strong> Your license key &amp; receipts are available anytime in your <a href="https://polar.sh/minici/portal" style="color:#6ee7b7;font-weight:700;">Customer Portal</a>.';
       document.body.prepend(b);
+    } else if (urlParams.get('app') === 'connected' || urlParams.get('setup') === 'success') {
+      const b = document.createElement('div');
+      b.style.cssText = 'background:#064e3b;border-bottom:1px solid #10b981;color:#ecfdf5;padding:12px 20px;text-align:center;font-size:0.92rem;position:sticky;top:0;z-index:100;';
+      b.innerHTML = '✓ <strong>GitHub App Connected Successfully!</strong> MiniCI is now listening for Pull Request events and will post sticky cost &amp; wait-time diffs.';
+      document.body.prepend(b);
+    } else if (urlParams.get('linear') === 'connected') {
+      const b = document.createElement('div');
+      b.style.cssText = 'background:#064e3b;border-bottom:1px solid #10b981;color:#ecfdf5;padding:12px 20px;text-align:center;font-size:0.92rem;position:sticky;top:0;z-index:100;';
+      b.innerHTML = '✓ <strong>Linear Workspace Synced!</strong> MiniCI is ready to associate CI compute velocity with Linear cycle milestones.';
+      document.body.prepend(b);
+    } else if (urlParams.get('slack') === 'connected') {
+      const b = document.createElement('div');
+      b.style.cssText = 'background:#064e3b;border-bottom:1px solid #10b981;color:#ecfdf5;padding:12px 20px;text-align:center;font-size:0.92rem;position:sticky;top:0;z-index:100;';
+      b.innerHTML = '✓ <strong>Slack Bot Connected!</strong> Block Kit digests and 1.5× spend velocity anomaly webhooks are now configured.';
+      document.body.prepend(b);
+    }
+    const homeForm = document.getElementById('homeContactForm');
+    if (homeForm) {
+      homeForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('homeSubmitBtn');
+        const status = document.getElementById('homeFormStatus');
+        btn.disabled = true;
+        btn.textContent = 'Sending...';
+
+        try {
+          const res = await fetch(homeForm.action, {
+            method: 'POST',
+            body: new FormData(homeForm),
+            headers: { 'Accept': 'application/json' }
+          });
+          if (res.ok) {
+            status.style.display = 'block';
+            status.style.background = 'rgba(16, 185, 129, 0.15)';
+            status.style.color = '#34d399';
+            status.style.border = '1px solid rgba(16, 185, 129, 0.3)';
+            status.innerHTML = '✓ <strong>Message Sent!</strong> The MiniCI team will contact you within 24 hours.';
+            homeForm.reset();
+          } else {
+            throw new Error('Failed');
+          }
+        } catch (err) {
+          const email = encodeURIComponent(document.getElementById('homeEmail').value);
+          const comp = encodeURIComponent(document.getElementById('homeCompany').value);
+          const int = encodeURIComponent(document.getElementById('homeInterest').value);
+          const msg = encodeURIComponent(document.getElementById('homeMsg').value);
+          window.location.href = `mailto:team@minici.dev?subject=MiniCI Enterprise Inquiry (${comp})&body=Email: ${email}%0D%0ACompany: ${comp}%0D%0AInterest: ${int}%0D%0A%0D%0AMessage:%0D%0A${msg}`;
+          status.style.display = 'block';
+          status.style.background = 'rgba(56, 189, 248, 0.15)';
+          status.style.color = '#38bdf8';
+          status.style.border = '1px solid rgba(56, 189, 248, 0.3)';
+          status.innerHTML = 'Opening email client to send to team@minici.dev...';
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = 'Send Enterprise Inquiry &rarr;';
+        }
+      });
     }
   </script>
 </body>
