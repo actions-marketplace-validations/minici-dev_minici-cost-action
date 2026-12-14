@@ -12,7 +12,7 @@
     "slash_commands": [
       {
         "command": "/minici",
-        "url": "https://minici-cost-action.raza-aamir01.workers.dev/slack/interactions",
+        "url": "{{MINICI_API_URL}}/slack/interactions",
         "description": "Audit CI/CD spend, shrink workflow waste, or preview ARM64 savings for any repo",
         "usage_hint": "[breakdown|shrink|accelerate|migrate] <owner/repo>",
         "should_escape": false
@@ -20,18 +20,31 @@
     ]
   },
   "oauth_config": {
+    "redirect_urls": [
+      "{{MINICI_API_URL}}/oauth/slack/callback"
+    ],
     "scopes": {
       "bot": [
+        "app_mentions:read",
+        "channels:read",
         "chat:write",
         "commands",
+        "groups:read",
         "incoming-webhook"
       ]
     }
   },
   "settings": {
+    "event_subscriptions": {
+      "request_url": "{{MINICI_EDGE_URL}}/webhooks/slack/events",
+      "bot_events": [
+        "app_mention",
+        "member_joined_channel"
+      ]
+    },
     "interactivity": {
       "is_enabled": true,
-      "request_url": "https://minici-cost-action.raza-aamir01.workers.dev/slack/interactions"
+      "request_url": "{{MINICI_API_URL}}/slack/interactions"
     },
     "org_deploy_enabled": false,
     "socket_mode_enabled": false,

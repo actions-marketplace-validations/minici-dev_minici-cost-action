@@ -283,7 +283,10 @@ pub fn render_cli_compact_summary_with_opts(
 ) -> String {
     let g = glyphs_for(ascii_mode);
     if r.total_workflows == 0 {
-        return format!("{} minici: Skipped (0 CI workflow files found)", g.check);
+        return format!(
+            "{} minici: no_workflows_detected (0 CI workflow files found)",
+            g.check
+        );
     }
 
     let repo_info = detect_repo_identity(&r.target_path, ascii_mode);
@@ -698,6 +701,16 @@ pub fn render_cli_compact_summary_with_opts(
         g.bullet,
         build_contextual_recommendation(r)
     ));
+    if let Some(static_cost) = r.static_projected_monthly_compute_cost_usd {
+        let savings = r
+            .static_projected_reducible_savings_usd
+            .map(|amount| format!("{}Static reducible savings: ~${:.2}/mo", g.sep, amount))
+            .unwrap_or_default();
+        out.push_str(&format!(
+            "\n {} Live runs        : 0 observed{}Static projection: ${:.2}/mo at {:.0} PRs/wk{}",
+            g.bullet, g.sep, static_cost, r.usage.prs_per_week, savings
+        ));
+    }
 
     if !customer_mode {
         let catalog_state = crate::catalog::pricing_catalog_status();
@@ -787,7 +800,7 @@ pub fn render_breakdown_csv(r: &BreakdownReport) -> String {
     out
 }
 
-fn build_contextual_recommendation(r: &BreakdownReport) -> String {
+pub(crate) fn build_contextual_recommendation(r: &BreakdownReport) -> String {
     let cc = &r.cost_components;
     let hosted_total_jobs = r
         .total_expanded_matrix_jobs
@@ -819,7 +832,8 @@ fn build_contextual_recommendation(r: &BreakdownReport) -> String {
             (r.gross_monthly_compute_cost_usd - r.monthly_self_hosted_spot_cost_usd).max(0.0);
         if blacksmith_savings_usd >= 20.0 {
             format!(
-                "Right-size heavy jobs to ARM64 / High-Speed Runners (${:.2}/mo, saves ${:.2}/mo) or Cloud Spot (${:.2}/mo, saves ${:.2}/mo)",
+                "Switch eligible Linux x64 jobs to ARM64 runners (saves ${:.2}/mo) or right-size heavy jobs to High-Speed Runners (${:.2}/mo, saves ${:.2}/mo) or Cloud Spot (${:.2}/mo, saves ${:.2}/mo)",
+                crate::engine::arm64_migration_savings_usd(cc),
                 r.monthly_blacksmith_cost_usd,
                 blacksmith_savings_usd,
                 r.monthly_self_hosted_spot_cost_usd,
@@ -832,10 +846,10 @@ fn build_contextual_recommendation(r: &BreakdownReport) -> String {
                 r.monthly_self_hosted_spot_cost_usd,
                 spot_savings_usd
             )
-        } else if cc.arm64_migration_monthly_savings_usd >= 1.0 {
+        } else if crate::engine::arm64_migration_savings_usd(cc) >= 1.0 {
             format!(
                 "Switch eligible Linux x64 jobs to ARM64 runners (saves ${:.2}/mo)",
-                cc.arm64_migration_monthly_savings_usd
+                crate::engine::arm64_migration_savings_usd(cc)
             )
         } else if cc.jobs_uploading_artifacts > 0 && cc.configured_retention_days > 14 {
             format!(
@@ -881,6 +895,21 @@ pub fn render_breakdown_html(r: &BreakdownReport) -> String {
     let safe_target = html_escape(&r.target_path);
     let cc = &r.cost_components;
     let mut extra_summary = String::new();
+    if r.total_workflows == 0 {
+        extra_summary.push_str(
+            "<p style=\"margin:6px 0 0\"><strong>Diagnostic:</strong> no_workflows_detected</p>",
+        );
+    }
+    if let Some(static_cost) = r.static_projected_monthly_compute_cost_usd {
+        let savings = r
+            .static_projected_reducible_savings_usd
+            .map(|amount| format!(" • Static reducible savings: ~${amount:.2}/mo"))
+            .unwrap_or_default();
+        extra_summary.push_str(&format!(
+            "<p style=\"margin:6px 0 0\"><strong>Live runs:</strong> 0 observed • <strong>Static projection:</strong> ${static_cost:.2}/mo at {:.0} PRs/wk{savings}</p>",
+            r.usage.prs_per_week
+        ));
+    }
     if cc.jobs_uploading_artifacts > 0 {
         extra_summary.push_str(&format!(
             "<p style=\"margin:6px 0 0\"><strong>Artifact Storage:</strong> {} upload job(s) • {}d retention (<strong>${:.2}/mo</strong>, {:.2} GB steady-state)</p>",
@@ -1348,7 +1377,7 @@ fn build_agent_meta_comment_diff(d: &DiffReport, platform: &str) -> String {
 
 pub fn render_breakdown_markdown(r: &BreakdownReport) -> String {
     if r.total_workflows == 0 {
-        return "<!-- minici-cost-comment -->\n✓ **MiniCI:** Skipped (0 CI workflow files found)\n".to_string();
+        return "<!-- minici-cost-comment -->\n✓ **MiniCI:** `no_workflows_detected` (0 CI workflow files found)\n".to_string();
     }
 
     let max_default_rows = 15usize;
@@ -1412,12 +1441,26 @@ pub fn render_breakdown_markdown(r: &BreakdownReport) -> String {
     }
 
     let notes_md = render_applicable_summary_notes_markdown(r);
+    let static_projection_md = r
+        .static_projected_monthly_compute_cost_usd
+        .map(|static_cost| {
+            let savings = r
+                .static_projected_reducible_savings_usd
+                .map(|amount| format!(" • Static reducible savings: `~${amount:.2}/mo`"))
+                .unwrap_or_default();
+            format!(
+                "\n**Live runs:** `0 observed` • **Static projection:** `${static_cost:.2}/mo` at `{:.0} PRs/wk`{savings}\n\n",
+                r.usage.prs_per_week
+            )
+        })
+        .unwrap_or_default();
     let agent_meta = build_agent_meta_comment_breakdown(r);
 
     format!(
         "<!-- minici-cost-comment -->\n\
 ### 💰 MiniCI CI/CD Cost & Quota Breakdown (`{:.2} ms`)\n\n\
 **Summary:** `{}` workflow(s) • `{}` expanded matrix job(s) • **`${:.2}/mo`** gross compute (**`${:.2}/mo`** net billed, `{:.1}%` of `{:.0}m` free quota) • **Dev Wait:** `${:.2}/mo` (`{:.1}m` critical path)\n\n\
+{static_projection_md}\
 | Workflow | Job ID | Matrix × Runner | Billed Mins | Rate/Min | Cost/Run | Monthly (`{:.0}` runs) |\n\
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |\n\
 {rows}| **OVERALL TOTAL** | **`{} job(s)`** | **`{}`** | **`{:.1}m`** | — | **`${:.3}`** | **`${:.2}/mo`** |\n\
@@ -1568,6 +1611,196 @@ fn truncate_slack_header(raw: &str) -> String {
     }
 }
 
+pub(crate) fn slack_mrkdwn_text(raw: &str) -> String {
+    raw.chars()
+        .map(|ch| match ch {
+            '&' => "&amp;".to_string(),
+            '<' => "&lt;".to_string(),
+            '>' => "&gt;".to_string(),
+            '|' => "¦".to_string(),
+            '`' => "´".to_string(),
+            '*' => "＊".to_string(),
+            '_' => "＿".to_string(),
+            '~' => "～".to_string(),
+            '\n' | '\r' => " ".to_string(),
+            c if c.is_control() => " ".to_string(),
+            c => c.to_string(),
+        })
+        .collect()
+}
+
+pub fn render_slack_mrkdwn_breakdown(r: &BreakdownReport) -> String {
+    if r.total_workflows == 0 {
+        return "*MiniCI CI/CD FinOps*\n• *Diagnostic:* `no_workflows_detected` — no CI workflow files found.".to_string();
+    }
+    let repo = slack_mrkdwn_text(&short_workflow_label(&r.target_path));
+    let mut lines = vec![
+        "*MiniCI CI/CD FinOps Breakdown*".to_string(),
+        format!("• *Repo:* {}", repo),
+        format!(
+            "• *Monthly compute:* `${:.2}/mo` gross • `${:.2}/mo` net",
+            r.gross_monthly_compute_cost_usd, r.net_billed_monthly_compute_cost_usd
+        ),
+        format!(
+            "• *Workflows/jobs:* {} / {} expanded",
+            r.total_workflows, r.total_expanded_matrix_jobs
+        ),
+        format!(
+            "• *Unit cost:* `${:.2}/merged PR` • `${:.2}/dev/mo`",
+            r.cost_components.cost_per_merged_pr_usd,
+            r.cost_components.cost_per_active_dev_monthly_usd
+        ),
+        format!(
+            "• *Developer wait:* `${:.2}/mo` • `{:.1}m` critical path",
+            r.monthly_dev_wait_cost_usd, r.critical_path_wait_mins_per_run
+        ),
+        format!(
+            "• *Reducible savings:* `${:.2}/mo`",
+            r.cost_components.monthly_total_reducible_phase_savings_usd
+        ),
+    ];
+    if let (Some(projected_cost), Some(projected_savings)) = (
+        r.static_projected_monthly_compute_cost_usd,
+        r.static_projected_reducible_savings_usd,
+    ) {
+        lines.insert(
+            3,
+            format!(
+                "• *Live runs:* 0 • *Static projection:* `${:.2}/mo` at {:.0} PRs/wk ({:.0} runs/mo)",
+                projected_cost,
+                r.usage.prs_per_week,
+                (r.usage.prs_per_week * r.usage.pushes_per_pr * 4.33).round()
+            ),
+        );
+        lines.insert(
+            4,
+            format!("• *Static reducible savings:* `${:.2}/mo`", projected_savings),
+        );
+    }
+    if let Some(&idx) = ranked_job_indices(r).first() {
+        let job = &r.jobs[idx];
+        let label = format!(
+            "{} • {}",
+            short_workflow_label(&job.workflow_file),
+            job.job_id
+        );
+        let cost = if r.static_projected_monthly_compute_cost_usd.is_some() {
+            format!("${:.3}/run", job.run_compute_cost_usd)
+        } else {
+            let monthly = r.apportioned_job_monthly_costs().get(idx).copied().unwrap_or(0.0);
+            format!("${:.2}/mo", monthly)
+        };
+        lines.push(format!(
+            "• *Top cost driver:* `{}` ({})",
+            slack_mrkdwn_text(&label),
+            cost
+        ));
+    }
+    if let Some(jev_insight) = crate::jev::evaluate_jev_bottleneck_reasoning(
+        &r.target_path,
+        r.gross_monthly_compute_cost_usd,
+        r.monthly_dev_wait_cost_usd,
+        r.cost_components.jobs_missing_cache,
+        r.cost_components.monthly_unrealized_cache_savings_usd,
+        r.cost_components.arm64_migration_monthly_savings_usd,
+        r.cost_components.monthly_superseded_run_waste_usd,
+        r.cost_components.jobs_missing_timeout_minutes_count,
+        r.cost_components.monthly_combined_flake_tax_usd,
+    ) {
+        lines.push(format!(
+            "• *JEV Prioritization:* `{}` ({:.0}% conf) • {}",
+            jev_insight.primary_bottleneck,
+            jev_insight.confidence * 100.0,
+            jev_insight.concrete_yaml_advice
+        ));
+    }
+    lines.push("• *Next Action:* `minici shrink --path .`".to_string());
+    lines.join("\n")
+}
+
+pub fn render_slack_mrkdwn_diff(d: &DiffReport) -> String {
+    let sign = if d.delta_monthly_compute_usd >= 0.0 {
+        "+"
+    } else {
+        "-"
+    };
+    let pct_sign = if d.delta_monthly_compute_pct >= 0.0 {
+        "+"
+    } else {
+        "-"
+    };
+    let mut lines = vec![
+        "*MiniCI CI/CD Cost Diff*".to_string(),
+        format!(
+            "• *Compute:* `${:.2}/mo` → `${:.2}/mo`",
+            d.base_monthly_compute_usd, d.head_monthly_compute_usd
+        ),
+        format!(
+            "• *Monthly delta:* `{}${:.2}` ({pct_sign}{:.1}%)",
+            sign,
+            d.delta_monthly_compute_usd.abs(),
+            d.delta_monthly_compute_pct.abs()
+        ),
+        format!(
+            "• *Expanded jobs:* {} → {} ({:+})",
+            d.base_expanded_jobs, d.head_expanded_jobs, d.delta_expanded_jobs
+        ),
+        format!(
+            "• *Billed minutes/run:* {:.1}m → {:.1}m ({:+.1}m)",
+            d.base_billed_mins_per_run,
+            d.head_billed_mins_per_run,
+            d.delta_billed_mins_per_run
+        ),
+        format!(
+            "• *Developer wait:* `${:.2}/mo` → `${:.2}/mo` ({:+.2})",
+            d.base_monthly_dev_wait_usd,
+            d.head_monthly_dev_wait_usd,
+            d.delta_monthly_dev_wait_usd
+        ),
+    ];
+    if let Some(change) = d.job_changes.first() {
+        lines.push(format!(
+            "• *Top change:* `{}`",
+            slack_mrkdwn_text(change)
+        ));
+    }
+    lines.push("• *Next Action:* review `minici shrink --path .` suggestions".to_string());
+    lines.join("\n")
+}
+
+pub fn render_slack_mrkdwn_anomalies(r: &BreakdownReport) -> String {
+    if r.total_workflows == 0 {
+        return "*MiniCI CI Spend Anomalies*\n• *Diagnostic:* `no_workflows_detected` — no CI workflow files found.".to_string();
+    }
+    let cc = &r.cost_components;
+    let alert = if cc.spend_anomaly_alert_active {
+        "active"
+    } else {
+        "not active"
+    };
+    let day = if cc.projected_quota_exhaustion_day == 0 {
+        "not projected".to_string()
+    } else {
+        cc.projected_quota_exhaustion_day.to_string()
+    };
+    [
+        "*MiniCI CI Spend Anomalies*".to_string(),
+        format!("• *Spend velocity:* `{:.2}x` • alert `{}`", cc.burn_velocity_7d_vs_30d_ratio, alert),
+        format!("• *Projected month-end compute:* `${:.2}`", cc.projected_eom_compute_usd),
+        format!("• *Quota exhaustion:* `{}`", day),
+        format!(
+            "• *Timeout guard:* {} job(s) missing timeout-minutes • `${:.2}` worst-case",
+            cc.jobs_missing_timeout_minutes_count, cc.hung_job_360m_worst_case_exposure_usd
+        ),
+        format!(
+            "• *Reducible savings:* `${:.2}/mo`",
+            cc.monthly_total_reducible_phase_savings_usd
+        ),
+        "• *Next Action:* `minici shrink --path .`".to_string(),
+    ]
+    .join("\n")
+}
+
 pub fn render_slack_breakdown_payload(r: &BreakdownReport) -> String {
     let rec = build_contextual_recommendation(r);
     let repo_lbl = short_workflow_label(&r.target_path);
@@ -1696,32 +1929,32 @@ pub fn render_slack_payload(d: &DiffReport) -> String {
 pub fn generate_post_tool_use_launch_pack(feature_name: &str, sample_latency_us: u128) -> String {
     format!(
         "# 🚀 AUTOMATIC `PostToolUse` 6-CHANNEL NATURAL-LANGUAGE LAUNCH & PARTNER PROFILE PACK (`{feature_name}`)\n\n\
-> **Founder & Publisher Contact:** Aamir Raza (`raza.aamir01@gmail.com`)\n\
+> **Founder & Publisher Contact:** MiniCI maintainers (`github.com/minici-dev`)\n\
 > **Category Positioning:** **CI/CD with Taste** (`taste-ci-1`) — *\"If we were building CI/CD for software built with AI, MiniCI is what it would look like.\"*\n\
 > **Pricing Model:** **Open-Source Core (`$0` CLI + Action + MCP)** • **Team Pro (`$79/mo` flat per GitHub Org — 1-Click Auto-Fix PR Bot + 30-Day Drift Memory + Weekly Slack CFO Digest)** • **Enterprise (`Custom`)**\n\
 > **Empirically Measured Portable Rust Benchmark:** `{sample_latency_us} µs` (`{:.3} ms`) on 1–2 CPU threads • Zero External Dependencies\n\n\
 ---\n\n\
 ## 1. Y Combinator (YC) Application — Product & Technical Moat Profile\n\
-- **Founder:** Aamir Raza (`raza.aamir01@gmail.com`)\n\
+- **Founder:** MiniCI maintainers (`github.com/minici-dev`)\n\
 - **Company / Project:** MiniCI — **Deterministic CI/CD FinOps & Workflow Economics**\n\
 - **50-Character Description:** Sub-ms Rust CI/CD cost breakdown & PR diff engine.\n\
 - **What we built (`{feature_name}`):** AI coding agents push 4x more commits per day, silently expanding CI matrices and burning runner budgets. We built `minici` 100% in **Rust** (`{sample_latency_us} µs` execution, zero runtime dependencies). Every `git push` or PR gets an instant `< 1 ms` receipt showing **Free-Tier Quota Burn %**, **Developer Wait-Time Dollars (`$65/hr` default, 40% DORA context-switch loss)**, **Billed Compute Cost (with GitHub's 1-minute per-job ceiling rounding and macOS 10x multiplier)**, **Artifact Storage Optimization (`$0.25/GB-mo` vs `$0.023` S3)**, and **Self-Hosted Spot Break-Even (`5,000 mins/mo`)**.\n\n\
 ## 2. Product Hunt — Maker Launch Listing\n\
 - **Name:** MiniCI — Sub-Millisecond CI/CD Cost & PR Diff Engine\n\
-- **Maker Contact:** Aamir Raza (`raza.aamir01@gmail.com`)\n\
+- **Maker Contact:** MiniCI maintainers (`github.com/minici-dev`)\n\
 - **Tagline:** Catch expensive Pull Request CI matrix spikes in `< 1ms` with zero-dependency Rust.\n\
 - **Maker Comment (Natural Voice):** Hey Product Hunt! AI coding agents are shipping code faster than ever, but CI/CD hasn't caught up—one tiny `strategy.matrix` edit in a PR can silently multiply your GitHub Actions or GitLab bill by 10x. I built `minici` in pure Rust (`{sample_latency_us} µs` execution, zero dependencies): it shows your exact Free Quota Burn %, Developer Wait-Time cost, and Per-PR Compute Invoice before merge.\n\n\
 ## 3. Reddit (`r/devops`, `r/rust`, `r/sre`) Technical Post (Natural Engineer Voice)\n\
 - **Title:** `I built a zero-dependency Rust CLI that expands GitHub/GitLab/CircleCI workflow matrices and calculates PR cost diffs in {sample_latency_us} µs`\n\
-- **Body:** GitHub Actions and GitLab CI only show you a lump-sum bill at the end of the month—they never tell you which PR or `strategy.matrix` change spiked your runner bill or burned your 2,000 free minutes. I wrote `minici` in pure Rust with an embedded zero-copy SKU catalog (supporting 1-minute per-job ceiling rounding, macOS 10x multipliers, `$0.25/GB-mo` artifact storage overage, developer wait-time cost, and the 5,000 min/mo self-hosted break-even threshold). Always exits `0` so it never blocks a build. Feedback welcome: `raza.aamir01@gmail.com`.\n\n\
+- **Body:** GitHub Actions and GitLab CI only show you a lump-sum bill at the end of the month—they never tell you which PR or `strategy.matrix` change spiked your runner bill or burned your 2,000 free minutes. I wrote `minici` in pure Rust with an embedded zero-copy SKU catalog (supporting 1-minute per-job ceiling rounding, macOS 10x multipliers, `$0.25/GB-mo` artifact storage overage, developer wait-time cost, and the 5,000 min/mo self-hosted break-even threshold). Always exits `0` so it never blocks a build. Feedback welcome: [GitHub Issues](https://github.com/minici-dev/minici-cost-action/issues).\n\n\
 ## 4. LinkedIn — Founder Build-in-Public Post (Natural Staff SRE Voice)\n\
-- **Post:** AI coding agents expanded PR volume 4x, and one `strategy.matrix` change can silently multiply your GitHub Actions bill overnight. So I built **MiniCI (`minici`)** in pure Rust. In **{sample_latency_us} microseconds** (`< 1 ms`), it expands your CI matrices and posts the exact Per-PR & Monthly Cost Diff, Free-Tier Quota Burn %, and Developer Wait-Time cost right on the PR or local `pre-push` hook. Open-source CLI, Action, and MCP server (`Apache-2.0`). Reach out anytime at `raza.aamir01@gmail.com`.\n\n\
+- **Post:** AI coding agents expanded PR volume 4x, and one `strategy.matrix` change can silently multiply your GitHub Actions bill overnight. So I built **MiniCI (`minici`)** in pure Rust. In **{sample_latency_us} microseconds** (`< 1 ms`), it expands your CI matrices and posts the exact Per-PR & Monthly Cost Diff, Free-Tier Quota Burn %, and Developer Wait-Time cost right on the PR or local `pre-push` hook. Open-source CLI, Action, and MCP server (`Apache-2.0`). Reach out anytime via [GitHub Issues](https://github.com/minici-dev/minici-cost-action/issues).\n\n\
 ## 5. AI Coding Agent & IDE (`PreToolUse` / `PostToolUse` / MCP) Profile\n\
 - **Integration Name:** `minici` — Sub-Millisecond CI/CD with Taste Guard for AI Coding Agents\n\
-- **Maintainer:** Aamir Raza (`raza.aamir01@gmail.com`)\n\
+- **Maintainer:** MiniCI maintainers (`github.com/minici-dev`)\n\
 - **Hook Specification:** Plugs directly into IDE & Git hooks (`PreToolUse` / `PostToolUse` on `git push` or `.github/workflows/*.yml` edits) in `{sample_latency_us} µs` with `exit 0` informational receipts so coding agents respect your repo's CI budget (`taste-ci-1`) before pushing.\n\n\
 ## 6. Mozilla Builders / Open-Source AI & DevTools Grant Profile\n\
-- **Applicant:** Aamir Raza (`raza.aamir01@gmail.com`)\n\
+- **Applicant:** MiniCI maintainers (`github.com/minici-dev`)\n\
 - **Project Summary:** Open-source, zero-telemetry-egress Rust binary (`Apache-2.0`) that brings `CI/CD with Taste` locally to any developer machine or cheap 1–2 vCPU container without sending proprietary source code to third-party servers.\n",
         (sample_latency_us as f64) / 1000.0
     )

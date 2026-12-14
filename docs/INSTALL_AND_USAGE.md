@@ -1,6 +1,6 @@
 # MiniCI (`minici-cost-action`) — Installation & Usage Guide
 
-This guide covers installing and running `minici` (`v0.9.1`) as a **Local CLI**, **GitHub Action**, **Interactive `@minici` PR Bot**, **Shift-Left Git / IDE Hook**, and **`8`-Tool MCP Server**.
+This guide covers installing and running `minici` (`v0.9.2`) as a **Local CLI**, **GitHub Action**, **Interactive `@minici` PR Bot**, **Shift-Left Git / IDE Hook**, and **`8`-Tool MCP Server**.
 
 * **Terminal Demo (`.mp4`):** [`../web/how-to-install-and-use.mp4`](../web/how-to-install-and-use.mp4)
 * **Asciinema Recording (`.cast`):** [`../web/how-to-install-and-use.cast`](../web/how-to-install-and-use.cast)
@@ -11,12 +11,12 @@ This guide covers installing and running `minici` (`v0.9.1`) as a **Local CLI**,
 
 `crates/minici` uses **100% Rust standard library (`std`) with zero external crate dependencies**. Prebuilt binaries are published for Linux (`x86_64`, `aarch64`), macOS (`aarch64`, `x86_64`), and Windows (`x86_64`), verified against `SHA256SUMS.txt`.
 
-### Option A: 1-Line Prebuilt Installer (Linux & macOS)
+### Option A: Install a pinned release with Cargo
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/scripts/install.sh | bash
+cargo install --locked --git https://github.com/minici-dev/minici-cost-action.git --rev 5c2152f912efcfaf89f82d6cbee3b0dd455a2bba minici
 minici --version
-# -> minici 0.9.1
+# -> minici 0.9.2
 ```
 
 ### Option B: Build Offline from Source (`~1.5s`)
@@ -30,10 +30,10 @@ mkdir -p ~/.local/bin
 cp crates/minici/target/release/minici ~/.local/bin/minici
 ```
 
-### Option C: Install via `cargo install`
+### Option C: Install a verified release binary (Linux and macOS)
 
 ```bash
-cargo install --git https://github.com/minici-dev/minici-cost-action.git minici
+MINICI_VERSION=v0.9.2 bash scripts/install.sh
 ```
 
 ---
@@ -46,7 +46,14 @@ Run inside any repository containing `.github/workflows/*.yml`, `.gitlab-ci.yml`
 
 ```bash
 minici breakdown --path .
+
+# Native Slack mrkdwn for a chat message
+minici breakdown --path . --format slack
+minici diff --path . --compare-to main --format slack
+minici anomalies --path . --format slack
 ```
+
+When live telemetry reports zero runs but workflow files exist, human-readable, JSON, HTML, and Slack reports keep actual spend at `$0.00/mo` and show a separate static monthly projection and reducible savings. Repositories without workflow files emit the `no_workflows_detected` diagnostic.
 
 Customize team activity assumptions to match your engineering organization:
 
@@ -90,6 +97,8 @@ minici breakdown --repo https://github.com/denoland/deno
 minici breakdown --repo open-webui/open-webui --refresh
 ```
 
+`minici sync --repo owner/repo` stores the GitHub telemetry lockfile in `~/.minici/cache/repos/owner_repo/.minici/`; pass `--path <local-checkout>` to target a local repository instead.
+
 > **Tip:** Export `GITHUB_TOKEN=ghp_...` to raise GitHub REST API rate limits from `60 req/hr` to `5,000 req/hr` and access private repositories you have permission to read.
 
 ### D. Multi-Format Reports (`html`, `json`, `markdown`, `csv`)
@@ -107,11 +116,15 @@ minici breakdown --path . --report ci-summary.md
 # Print all compiled SaaS & Cloud runner SKUs as JSON
 minici catalog
 
-# Verify 0.00% catalog drift and refresh local override cache (~/.minici/pricing_overrides.json)
+# Refresh local overrides from embedded/cached pricing, check catalog drift, and reinstall this binary
 minici self-update
 ```
 
+`self-update` does not download a newer release or refresh live Infracost pricing. Use `minici catalog sync --cloud` for an explicit cloud-price sync; without credentials or a consented Infracost CLI, it records embedded fallback prices instead.
+
 ---
+
+Set `MINICI_SNAPSHOT_DIR` to opt into offline workflow snapshots for remote repository audits. The benchmark verifier also accepts `--fresh-dir` for its world-scale fixtures.
 
 ## 3. GitHub Action Integration (`action.yml`)
 
@@ -193,6 +206,8 @@ Test the MCP server directly from your shell:
 ```bash
 printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"minici_breakdown"}}\n' | minici mcp --path .
 ```
+
+The breakdown, diff, and anomaly MCP tools accept `format: "slack"`, `live: true`, or `sync_first: true`; live sync failures are returned as tool errors rather than success-shaped offline results.
 
 ---
 

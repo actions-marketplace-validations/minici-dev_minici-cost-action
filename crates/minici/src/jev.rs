@@ -1,4 +1,4 @@
-//! TypeSafe `/v1/systemone` Jev Client, 7-Decision Step Classifier & Conversational FinOps Router
+//! `/v1/systemone` classifier client, 7-Decision Step Classifier & Conversational FinOps Router
 //! (`crates/minici/src/jev.rs` — 100% Pure Rust `std`, Zero External Crate Dependencies).
 //!
 //! Bridges deterministic sub-millisecond 24-model FinOps math with calibrated `/v1/systemone`
@@ -70,7 +70,7 @@ impl StepSevenDecisions {
 }
 
 #[derive(Debug, Clone)]
-pub struct JevAskResponse {
+pub struct ClassifierAskResponse {
     pub question: String,
     pub routed_intent: String,
     pub confidence_score: f64,
@@ -81,7 +81,7 @@ pub struct JevAskResponse {
     pub recommended_command: String,
 }
 
-impl JevAskResponse {
+impl ClassifierAskResponse {
     pub fn to_json(&self) -> String {
         let bullets = self
             .bullet_receipts
@@ -160,57 +160,238 @@ fn fnv1a_128_hex(text: &str) -> String {
 static INTENT_CACHE: OnceLock<Mutex<Vec<(String, String, f64)>>> = OnceLock::new();
 static STEP_CACHE: OnceLock<Mutex<Vec<(String, StepSevenDecisions)>>> = OnceLock::new();
 
+pub struct SystemOneClient {
+    endpoint: String,
+}
+
+impl SystemOneClient {
+    pub fn from_env() -> Option<Self> {
+        if let Ok(enabled) = env::var("MINICI_JEV_ENABLED") {
+            let low = enabled.trim().to_ascii_lowercase();
+            if low == "0" || low == "false" || low == "no" || low == "off" {
+                return None;
+            }
+        }
+        let explicit_endpoint = env::var("MINICI_JEV_URL")
+            .ok()
+            .filter(|url| !url.trim().is_empty())
+            .or_else(|| env::var("MINICI_SYSTEMONE_URL").ok())
+            .filter(|url| !url.trim().is_empty())
+            .or_else(|| env::var("JEV_SYSTEMONE_URL").ok())
+            .filter(|url| !url.trim().is_empty());
+        let endpoint = explicit_endpoint.or_else(|| {
+            (env::var("MINICI_INTERNAL_REASONER").ok().as_deref() == Some("llm_plus_jev"))
+                .then(|| "http://127.0.0.1:11435/v1/systemone".to_string())
+        })?;
+        let norm_endpoint = if endpoint.starts_with("file://") || endpoint.ends_with("/v1/systemone") {
+            endpoint
+        } else {
+            format!("{}/v1/systemone", endpoint.trim_end_matches('/'))
+        };
+        Some(Self { endpoint: norm_endpoint })
+    }
+
+    pub fn endpoint(&self) -> &str {
+        &self.endpoint
+    }
+
+    pub fn query_choice(
+        &self,
+        prompt: &str,
+        choices: &[&str],
+        allow_noul: bool,
+    ) -> Option<(String, f64)> {
+        if let Some(file_path) = self.endpoint.strip_prefix("file://") {
+            if let Ok(raw) = fs::read_to_string(file_path) {
+                if let Some(idx) = raw.find(&format!("\"{}\":", prompt)) {
+                    let rest = &raw[idx..];
+                    if let Some(close) = rest.find('}') {
+                        let sub = &rest[..=close];
+                        return parse_systemone_choice_response(sub, choices, allow_noul);
+                    }
+                }
+            }
+            return None;
+        }
+        let choice_json: Vec<String> = choices
+            .iter()
+            .map(|choice| format!("\"{}\"", json_escape(choice)))
+            .collect();
+        // 1. Primary Ollaya / Laya /v1/systemone payload
+        let ollaya_payload = format!(
+            "{{\"model\":\"laya:en\",\"state\":{{\"context\":\"{}\"}},\"questions\":{{\"decision\":{{\"type\":\"choice\",\"criteria\":[{}]}}}}}}",
+            json_escape(prompt),
+            choice_json.join(",")
+        );
+        let mut command = Command::new("curl");
+        command.args([
+            "-fsSL",
+            "--connect-timeout",
+            "0.35",
+            "--max-time",
+            "1.5",
+            "-X",
+            "POST",
+            "-H",
+            "Content-Type: application/json",
+        ]);
+        if let Ok(key) = env::var("TYPESAFE_API_KEY") {
+            if !key.trim().is_empty() {
+                command
+                    .arg("-H")
+                    .arg(format!("Authorization: Bearer {}", key.trim()));
+            }
+        }
+        let output = command
+            .arg("-d")
+            .arg(&ollaya_payload)
+            .arg(&self.endpoint)
+            .output()
+            .ok();
+
+        if let Some(out) = output {
+            if out.status.success() {
+                let body = String::from_utf8_lossy(&out.stdout);
+                if let Some(res) = parse_systemone_choice_response(&body, choices, allow_noul) {
+                    return Some(res);
+                }
+            }
+        }
+
+        // 2. Legacy / alternative flat payload fallback
+        let flat_payload = format!(
+            "{{\"prompt\":\"{}\",\"choice\":[{}],\"noul\":{},\"score\":true}}",
+            json_escape(prompt),
+            choice_json.join(","),
+            allow_noul
+        );
+        let mut command_legacy = Command::new("curl");
+        command_legacy.args([
+            "-fsSL",
+            "--connect-timeout",
+            "0.25",
+            "--max-time",
+            "0.8",
+            "-X",
+            "POST",
+            "-H",
+            "Content-Type: application/json",
+        ]);
+        let output_legacy = command_legacy
+            .arg("-d")
+            .arg(flat_payload)
+            .arg(&self.endpoint)
+            .output()
+            .ok()?;
+        if !output_legacy.status.success() {
+            return None;
+        }
+        parse_systemone_choice_response(
+            &String::from_utf8_lossy(&output_legacy.stdout),
+            choices,
+            allow_noul,
+        )
+    }
+}
+
+fn parse_systemone_choice_response(
+    response: &str,
+    choices: &[&str],
+    allow_noul: bool,
+) -> Option<(String, f64)> {
+    let picked = extract_str(response, "choice").or_else(|| extract_str(response, "result"))?;
+    let score = extract_f64(response, "score").or_else(|| extract_f64(response, "confidence"))?;
+    let threshold = if allow_noul { 0.85 } else { 0.80 };
+    if !choices.contains(&picked.as_str()) || !(threshold..=1.0).contains(&score) {
+        return None;
+    }
+    Some((picked, score))
+}
+
+pub const CANONICAL_BOTTLENECK_CHOICES: &[&str] = &[
+    "developer_wait_and_flake_drag",
+    "missing_dependency_caching",
+    "unoptimized_runner_architecture",
+    "hung_job_timeout_exposure",
+    "superseded_pr_run_waste",
+    "matrix_fanout_redundancy",
+];
+
+#[derive(Debug, Clone)]
+pub struct JevBottleneckInsight {
+    pub primary_bottleneck: String,
+    pub confidence: f64,
+    pub root_cause: String,
+    pub concrete_yaml_advice: String,
+    pub source: &'static str,
+}
+
+pub fn evaluate_jev_bottleneck_reasoning(
+    target_path: &str,
+    gross_compute_usd: f64,
+    dev_wait_usd: f64,
+    jobs_missing_cache: usize,
+    cache_savings_usd: f64,
+    arm64_savings_usd: f64,
+    superseded_waste_usd: f64,
+    jobs_missing_timeout: usize,
+    flake_tax_usd: f64,
+) -> Option<JevBottleneckInsight> {
+    let client = SystemOneClient::from_env()?;
+    let context = format!(
+        "Repository: {}\nGross compute: ${:.2}/mo\nDev wait: ${:.2}/mo\nCache missing: {} jobs (~${:.2}/mo)\nARM64 savings: ~${:.2}/mo\nSuperseded waste: ~${:.2}/mo\nMissing timeouts: {} jobs\nFlake tax: ~${:.2}/mo",
+        target_path,
+        gross_compute_usd,
+        dev_wait_usd,
+        jobs_missing_cache,
+        cache_savings_usd,
+        arm64_savings_usd,
+        superseded_waste_usd,
+        jobs_missing_timeout,
+        flake_tax_usd,
+    );
+    let (bottleneck, conf) = client.query_choice(&context, CANONICAL_BOTTLENECK_CHOICES, false)?;
+    let (root_cause, advice) = match bottleneck.as_str() {
+        "developer_wait_and_flake_drag" => (
+            format!("Critical-path developer wait (${:.2}/mo) exceeds compute bills (${:.2}/mo) via context-switch drag", dev_wait_usd, gross_compute_usd),
+            "Split test suites & fail-fast matrix execution to cut critical path wait".to_string(),
+        ),
+        "missing_dependency_caching" => (
+            format!("{} job(s) download fresh package tarballs each run, wasting ~${:.2}/mo", jobs_missing_cache, cache_savings_usd),
+            "Add `actions/setup-*` cache layer to eliminate redundant dependency installs".to_string(),
+        ),
+        "unoptimized_runner_architecture" => (
+            format!("x86-64 runners cost ~37% more than equivalent ARM64 2-core instances (save ~${:.2}/mo)", arm64_savings_usd),
+            "Migrate Linux CI jobs to ARM64 runners (`runs-on: [self-hosted, arm64]` / `github-arm64`)".to_string(),
+        ),
+        "hung_job_timeout_exposure" => (
+            format!("{} job(s) lack `timeout-minutes`, risking runaway compute billing", jobs_missing_timeout),
+            "Inject `timeout-minutes: 15` on matrix jobs to cap worst-case hung step bills".to_string(),
+        ),
+        "superseded_pr_run_waste" => (
+            format!("Outdated PR pushes burn ~${:.2}/mo in superseded concurrent builds", superseded_waste_usd),
+            "Add `concurrency: { group: ${{ github.workflow }}-${{ github.ref }}, cancel-in-progress: true }`".to_string(),
+        ),
+        _ => (
+            "Matrix fanout evaluates redundant combinations on routine PRs".to_string(),
+            "Prune non-critical OS/runtime matrix variants on routine pull requests".to_string(),
+        ),
+    };
+    Some(JevBottleneckInsight {
+        primary_bottleneck: bottleneck,
+        confidence: conf,
+        root_cause,
+        concrete_yaml_advice: advice,
+        source: "jev_systemone",
+    })
+}
+
 pub fn query_systemone_single_choice(
     prompt: &str,
     choices: &[&str],
     allow_noul: bool,
 ) -> Option<(String, f64)> {
-    let url = env::var("MINICI_SYSTEMONE_URL")
-        .ok()
-        .or_else(|| env::var("MINICI_JEV_URL").ok())
-        .or_else(|| env::var("JEV_SYSTEMONE_URL").ok())?;
-    if url.trim().is_empty() {
-        return None;
-    }
-    let choice_json: Vec<String> = choices.iter().map(|c| format!("\"{}\"", json_escape(c))).collect();
-    let payload = format!(
-        "{{\"prompt\":\"{}\",\"choice\":[{}],\"noul\":{},\"score\":true}}",
-        json_escape(prompt),
-        choice_json.join(","),
-        allow_noul
-    );
-    let mut cmd = Command::new("curl");
-    cmd.args([
-        "-fsSL",
-        "--connect-timeout",
-        "2",
-        "-m",
-        "12",
-        "-X",
-        "POST",
-        "-H",
-        "Content-Type: application/json",
-    ]);
-    if let Ok(key) = env::var("TYPESAFE_API_KEY") {
-        if !key.trim().is_empty() {
-            cmd.arg("-H").arg(format!("Authorization: Bearer {}", key.trim()));
-        }
-    }
-    let out = cmd.arg("-d").arg(&payload).arg(url.trim()).output().ok()?;
-    if !out.status.success() {
-        return None;
-    }
-    let resp = String::from_utf8_lossy(&out.stdout);
-    if resp.contains("\"choice\":null") || resp.contains("\"choice\": null") {
-        return None;
-    }
-    let picked = extract_str(&resp, "choice")?;
-    let score = extract_f64(&resp, "score").unwrap_or(0.88);
-    if choices.contains(&picked.as_str()) {
-        Some((picked, score))
-    } else {
-        None
-    }
+    SystemOneClient::from_env()?.query_choice(prompt, choices, allow_noul)
 }
 
 fn extract_str(raw: &str, key: &str) -> Option<String> {
@@ -479,7 +660,7 @@ pub fn answer_natural_language_finops_query(
     question: &str,
     repo_dir: &Path,
     compare_to: Option<&Path>,
-) -> JevAskResponse {
+) -> ClassifierAskResponse {
     let t0 = Instant::now();
     let clean_q = if question.trim().is_empty() {
         "What is our current CI/CD monthly cost and top optimization opportunity?"
@@ -789,7 +970,7 @@ pub fn answer_natural_language_finops_query(
 
     let _ = fs::metadata(repo_dir);
     let elapsed_ms = t0.elapsed().as_secs_f64() * 1000.0;
-    JevAskResponse {
+    ClassifierAskResponse {
         question: clean_q.to_string(),
         routed_intent: intent,
         confidence_score: conf,
@@ -804,6 +985,45 @@ pub fn answer_natural_language_finops_query(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn systemone_choice_requires_calibrated_confidence() {
+        let choices = ["run_cost", "runner_migration_roi"];
+        assert_eq!(
+            parse_systemone_choice_response(
+                r#"{"choice":"run_cost","confidence":0.80}"#,
+                &choices,
+                false
+            ),
+            Some(("run_cost".to_string(), 0.80))
+        );
+        assert!(parse_systemone_choice_response(
+            r#"{"choice":"run_cost","score":0.79}"#,
+            &choices,
+            false
+        )
+        .is_none());
+        assert!(parse_systemone_choice_response(
+            r#"{"choice":"run_cost","confidence":0.84}"#,
+            &choices,
+            true
+        )
+        .is_none());
+        assert_eq!(
+            parse_systemone_choice_response(
+                r#"{"choice":"run_cost","confidence":0.85}"#,
+                &choices,
+                true
+            ),
+            Some(("run_cost".to_string(), 0.85))
+        );
+        assert!(parse_systemone_choice_response(
+            r#"{"choice":"unexpected","score":0.99}"#,
+            &choices,
+            true
+        )
+        .is_none());
+    }
 
     #[test]
     fn test_7decision_step_classifier_and_warm_cache_and_ask_router() {

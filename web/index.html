@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MiniCI — Sub-Millisecond CI/CD Optimizer &amp; AI Teammate for GitHub Actions</title>
   <link rel="icon" type="image/svg+xml" href="/minici-icon.svg" />
+  <link rel="canonical" href="https://minici.dev/" />
+  <meta property="og:url" content="https://minici.dev/" />
   <meta property="og:image" content="https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/web/social-preview-1280x640.png" />
   <meta name="description" content="AI coding agents are 10x'ing PR volume. MiniCI intercepts CI runner spend in &lt; 2 ms, posts sticky PR cost deltas, and delivers 1-click surgical YAML fixes." />
   <meta name="keywords" content="CI/CD cost, GitHub Actions cost, FinOps, CI runner cost, ARM64 runner migration, Depot alternative, Infracost for CI, AI coding agents CI cost" />
@@ -358,8 +360,23 @@
       </p>
 
       <div class="cmd-box">
-        <code id="installCmd">curl -fsSL https://raw.githubusercontent.com/minici-dev/minici-cost-action/main/scripts/install.sh | bash</code>
-        <button class="btn" onclick="copyCmd('installCmd', this)">Copy 10s Install</button>
+        <code id="installCmd">cargo install --locked --git https://github.com/minici-dev/minici-cost-action.git --rev 5c2152f912efcfaf89f82d6cbee3b0dd455a2bba minici</code>
+        <button class="btn" onclick="copyCmd('installCmd', this)">Copy install command</button>
+      </div>
+
+      <div class="oauth-hero-group">
+        <a href="/oauth/slack/start" class="btn-oauth slack" title="Install MiniCI Bot to Slack">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.528 2.528 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.527 2.527 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z" fill="currentColor"/></svg>
+          <span>Add to Slack</span>
+        </a>
+        <a href="/oauth/linear/start" class="btn-oauth linear" title="Connect MiniCI to Linear Workspace">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 12c0-5.247 4.253-9.5 9.5-9.5 5.247 0 9.5 4.253 9.5 9.5 0 5.247-4.253 9.5-9.5 9.5-5.247 0-9.5-4.253-9.5-9.5zm9.5-7.5c-4.142 0-7.5 3.358-7.5 7.5s3.358 7.5 7.5 7.5 7.5-3.358 7.5-7.5-3.358-7.5-7.5-7.5z"/></svg>
+          <span>Connect Linear</span>
+        </a>
+        <a href="/oauth/github/start" class="btn-oauth github" title="Install GitHub App for PR Checks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          <span>Install GitHub App</span>
+        </a>
       </div>
 
       <div style="display:flex;justify-content:center;gap:12px;margin:16px 0 28px;flex-wrap:wrap;">
@@ -380,7 +397,7 @@
         <div class="video-caption">
           <span>▶ Customer Walkthrough: Local repo breakdown, Jev /ask intent router &amp; PR branch cost diff</span>
           <span>
-            <a href="how-to-install-and-use.mp4" download>⬇ Walkthrough MP4 (3.1 MB)</a>
+            <a href="how-to-install-and-use.mp4" download>⬇ Walkthrough MP4</a>
             &nbsp;•&nbsp;
             <a href="minici-cost-demo.mp4" download>⬇ Product Reel (1.4 MB)</a>
           </span>
@@ -1207,9 +1224,20 @@ minici shrink --rust-tools --write</pre>
         ['High-Speed / Self-Hosted Cloud Spot', '50–75% compute reduction', '$' + p.bs.toFixed(4) + '/m', '$' + bsBill.toFixed(2) + ' (Spot: $' + spotBill.toFixed(2) + ')']
       ];
 
-      document.getElementById('calcBody').innerHTML = rows.map(r =>
-        `<tr><td><strong>${r[0]}</strong></td><td style="color:var(--muted)">${r[1]}</td><td class="num">${r[2]}</td><td class="num"><strong>${r[3]}</strong></td></tr>`
-      ).join('');
+      const body = document.getElementById('calcBody');
+      body.replaceChildren();
+      for (const values of rows) {
+        const row = body.insertRow();
+        values.forEach((value, index) => {
+          const cell = row.insertCell();
+          if (index === 1) cell.style.color = 'var(--muted)';
+          if (index >= 2) cell.className = 'num';
+          const target = index === 0 || index === 3
+            ? cell.appendChild(document.createElement('strong'))
+            : cell;
+          target.textContent = value;
+        });
+      }
     }
 
     function copyCmd(id, btn) {

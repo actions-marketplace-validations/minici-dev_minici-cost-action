@@ -19,6 +19,7 @@ use renderer::{
     active_glyphs, generate_post_tool_use_launch_pack, render_breakdown_csv, render_breakdown_html,
     render_breakdown_markdown, render_cli_compact_diff, render_cli_compact_summary,
     render_diff_markdown, render_diff_markdown_for_platform, render_slack_breakdown_payload,
+    render_slack_mrkdwn_anomalies, render_slack_mrkdwn_breakdown, render_slack_mrkdwn_diff,
     render_slack_payload, short_workflow_label,
 };
 use std::env;
@@ -31,49 +32,50 @@ fn print_help() {
 }
 
 pub fn help_text() -> &'static str {
-    "minici 0.9.1 — MiniCI: Sub-Millisecond CI/CD Cost Breakdown, PR Diff & Quota Receipt Engine\n\
-Author: Aamir Raza <raza.aamir01@gmail.com>\n\n\
+    concat!("minici ", env!("CARGO_PKG_VERSION"), " — MiniCI: CI/CD cost breakdown, PR cost diff & free-tier quota tracking\n\
+Author: MiniCI maintainers\n\n\
 USAGE:\n  \
   minici <COMMAND> [OPTIONS]\n\n\
 COMMANDS:\n  \
-  breakdown    Calculate CI/CD cost, free-tier quota burn %, and developer wait-time breakdown\n  \
-  diff         Compare base vs PR workflows/branches/repos to isolate Pull Request CI cost & time deltas\n  \
-  comment      Render or post sticky Pull Request / Merge Request / Slack CI Cost & @minici bot comment\n  \
-  permissions  Verify least-privilege zero-source-code token security & 108-attribute telemetry coverage\n  \
-  sync         Sync live GitHub Actions telemetry (ETag 304) or billing CSV into .minici/telemetry.lock.json\n  \
-  shrink       Generate or apply surgical workflow cost optimizations with verified shadow DiffReport\n  \
-  accelerate   Swap legacy CI steps to Rust tools (uv/ruff/biome/nextest) + scoped rust-everywhere CI converter\n  \
-  migrate      Evaluate or apply safe runner & 7x7 cross-platform migrations with 5-Layer Switching TCO\n  \
-  ask          Ask any natural-language CI/CD FinOps question (Jev /v1/systemone intent router + live math)\n  \
-  catalog      Inspect, sync, or override the Multi-Vendor & Cloud Compute Pricing SKU Catalog\n  \
-  cloud-price  Resolve AWS EC2, GCP GCE, or Azure VM On-Demand & Spot pricing (--region, --live)\n  \
-  telemetry    Pull live GitLab CI, CircleCI v2, or Bitbucket Pipelines run telemetry into normalized CSV\n  \
-  mcp          Start 8-tool JSON-RPC 2.0 stdio MCP server for Claude, Antigravity, Cursor & VS Code\n  \
-  self-update  Sync live pricing catalog, verify 0 drift, and self-upgrade binary (--install-dir <DIR>)\n  \
-  init-hooks   Install Shift-Left PreToolUse/PostToolUse hooks, Agent MCP (.mcp.json) & GitHub Action\n  \
-  login        Save or verify optional Polar.sh Cloud License Key (Starter $1 / Pro $10 / Team Flex)\n  \
-  share        Upload unlisted HTML/JSON FinOps report to MiniCI Cloud (/r/<id>) [Starter $1+]\n  \
-  cloud-sync   Push anonymized run KPIs to 30d/365d Cloud Trend Ledger & Org Policy Gate [Starter $1+]\n  \
-  launch-pack  Generate automatic PostToolUse 6-Channel Launch & Partner Profile Pack\n\n\
+  breakdown    Calculate CI/CD cost, free-tier quota usage %, and developer wait-time breakdown\n  \
+  diff         Compare a PR's workflows/branches/repos against a base to show the CI cost and time change\n  \
+  anomalies    Show spend velocity, quota, timeout and reducible-savings signals\n  \
+  comment      Render or post the sticky PR/MR or Slack CI cost comment (and @minici bot replies)\n  \
+  permissions  Check token permissions are read-only and telemetry field coverage; manage consent\n  \
+  sync         Pull GitHub Actions telemetry (ETag-cached) or import a billing CSV into .minici/telemetry.lock.json\n  \
+  shrink       Suggest or apply workflow cost optimizations, verified by a before/after diff report\n  \
+  accelerate   Swap CI steps to Rust tools (uv/ruff/biome/nextest); optionally convert CI scripts to Rust\n  \
+  migrate      Evaluate or apply verified runner/platform migrations, with a cost payback verdict\n  \
+  ask          Ask a CI/CD cost question in plain language (see `minici ask --help` for data flow)\n  \
+  catalog      Inspect, sync, or override the pricing catalog (multi-vendor and cloud VM rates)\n  \
+  cloud-price  Look up AWS EC2, GCP Compute Engine, or Azure VM on-demand and spot prices\n  \
+  telemetry    Pull GitLab CI, CircleCI, or Bitbucket Pipelines run data into a normalized CSV\n  \
+  mcp          Run the 8-tool MCP server over stdio (JSON-RPC 2.0) for AI agents and editors\n  \
+  self-update  Refresh local pricing data, check catalog drift, and reinstall this binary (--install-dir <DIR>)\n  \
+  init-hooks   Scaffold PreToolUse/PostToolUse hooks, .mcp.json, and a GitHub Actions cost workflow\n  \
+  login        Save, verify, or remove an optional Polar.sh license key for paid plans\n  \
+  share        Upload an unlisted FinOps report to MiniCI Cloud and get a /r/<id> link [paid plan]\n  \
+  cloud-sync   Send anonymized run KPIs to MiniCI Cloud trend ledger and org policy gate [paid plan]\n  \
+  launch-pack  Generate launch and partner-profile Markdown for a feature\n\n\
 OPTIONS (breakdown):\n  \
   --path <PATH_OR_URL>       Local repo path OR public GitHub URL (e.g. https://github.com/owner/repo) [default: .]\n  \
   --repo <URL_OR_SLUG>       Alias for --path: pass https://github.com/owner/repo or owner/repo directly\n  \
   --live                     Sync live GitHub Actions run/job telemetry before computing breakdown\n  \
   --billing-csv <FILE>       Reconcile breakdown against GitHub, CircleCI, GitLab, or FOCUS v1.1 billing CSV\n  \
   --refresh                  Force re-fetch of cached public GitHub repository workflows\n  \
-  --format <FMT>             Output format: table, markdown, json, html, or csv [default: table]\n  \
+  --format <FMT>             Output format: table, markdown, json, html, csv, or slack [default: table]\n\
   --compact                  Emit token-efficient agent JSON digest (<2KB) when --format json\n  \
   --all                      Expand all workflow job rows instead of Top-15 cost drivers\n  \
   --ascii                    Use pure 7-bit ASCII glyphs for non-UTF8 terminals\n  \
-  --report <FILE>            Generate report file (.html, .json, .md, .csv) — auto-detects format from extension\n  \
-  --out-file <FILE>          Write output to file path\n  \
-  --tier <TIER>              Pricing tier mode: auto, free, pro, team, enterprise, or paid [default: auto]\n  \
+  --report <FILE>            Write a report file; format is set by extension (.html, .json, .md, .csv)\n  \
+  --out-file <FILE>          Write output to a file path\n  \
+  --tier <TIER>              Pricing tier: auto, free, pro, team, enterprise, or paid (paid = no free-tier quota) [default: auto]\n  \
   --prs-per-week <NUM>       Pull requests per week [default: 25]\n  \
   --pushes-per-pr <NUM>      Pushes per pull request [default: 4]\n  \
-  --dev-hourly-rate <USD>    Assumed developer hourly rate in USD (pass 0 to disable) [default: 65]\n  \
-  --hook <NAME>              Run as Shift-Left Git pre-push / IDE PreToolUse hook\n  \
-  --benchmark                Run 100-iteration microsecond/millisecond latency benchmark\n  \
-  --quiet, -q                Non-interactive silent mode (suppress progress & terminal banners)\n"
+  --dev-hourly-rate <USD>    Developer hourly rate in USD for wait-time cost (pass 0 to disable) [default: 65]\n  \
+  --hook <NAME>              Run as a Git pre-push or IDE PreToolUse hook handler\n  \
+  --benchmark                Run a 100-iteration latency benchmark\n  \
+  --quiet, -q                Non-interactive silent mode (suppress progress & terminal banners)\n")
 }
 
 fn extract_json_id(raw: &str) -> String {
@@ -162,6 +164,53 @@ fn mcp_cache_key(tool: &str, target: &Path, extra: &str) -> String {
     format!("{}|{}|{}|{}|{}", tool, target.display(), extra, mtime, lock_mtime)
 }
 
+fn mcp_sync_live_target(
+    target: &Path,
+) -> Result<(PathBuf, Option<PathBuf>, telemetry::CanonicalTelemetrySnapshot), String> {
+    let raw_target = target.to_string_lossy();
+    let is_remote = !target.exists() && is_remote_repo_spec(&raw_target);
+    let (resolved, cleanup, _) = if is_remote {
+        resolve_target_to_dir_ext(&raw_target, false, true)
+    } else {
+        (target.to_path_buf(), None, raw_target.to_string())
+    };
+    let save_dir = if resolved.is_file() {
+        resolved.parent().unwrap_or(&resolved)
+    } else {
+        &resolved
+    };
+    let slug = if is_remote {
+        Some(raw_target.trim().trim_end_matches('/').to_string())
+    } else {
+        infer_github_slug_from_dir(&resolved)
+    }
+    .ok_or_else(|| {
+        "Live telemetry requires a GitHub repository path or owner/repo slug".to_string()
+    })?;
+    let snapshot = telemetry::sync_github_live_telemetry_window(&slug, Some(save_dir), 300, 30)
+        .map_err(|error| format!("Live telemetry sync failed for {slug}: {error}"))?;
+    Ok((resolved, cleanup, snapshot))
+}
+
+fn mcp_analyze_target(
+    target: &Path,
+    usage: Option<UsageConfig>,
+    sync_live: bool,
+) -> Result<BreakdownReport, String> {
+    if !sync_live {
+        return Ok(load_or_analyze_in_repo(target, None, usage, false, true));
+    }
+
+    let (resolved, cleanup, snapshot) = mcp_sync_live_target(target)?;
+    let mut report = analyze_path_with_telemetry(&resolved, usage, Some(snapshot));
+    report.target_path = target.display().to_string();
+    if let Some(temp_dir) = cleanup {
+        fs::remove_dir_all(temp_dir)
+            .map_err(|error| format!("Failed to clean up temporary repo: {error}"))?;
+    }
+    Ok(report)
+}
+
 pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String> {
     let trimmed = line.trim();
     if trimmed.is_empty() {
@@ -177,57 +226,92 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
         )),
         "notifications/initialized" | "initialized" => None,
         "ping" => Some(format!("{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{}}}}", id)),
-        "tools/list" => Some(format!(
-            "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"tools\":[\
-{{\"name\":\"minici_breakdown\",\"description\":\"Calculate 24-model CI/CD workflow cost, unit economics ($/PR), free-tier quota burn %, developer wait-time breakdown, and per-job YAML line spans\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"path\":{{\"type\":\"string\",\"description\":\"Repository path or GitHub owner/repo\"}},\"compact\":{{\"type\":\"boolean\",\"description\":\"Return token-efficient agent digest (<2KB) instead of full 24-model ledger\"}}}}}}}},\
-{{\"name\":\"minici_diff\",\"description\":\"Compare Pull Request / Merge Request CI workflow cost delta against a base branch\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"path\":{{\"type\":\"string\"}},\"compare_to\":{{\"type\":\"string\"}},\"compact\":{{\"type\":\"boolean\",\"description\":\"Return token-efficient diff digest (<2KB)\"}}}}}}}},\
-{{\"name\":\"minici_sync_live\",\"description\":\"Sync live GitHub Actions telemetry (ETag 304 conditional cache) or FOCUS v1.1 billing CSV into .minici/telemetry.lock.json\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"path\":{{\"type\":\"string\"}},\"repo\":{{\"type\":\"string\"}},\"billing_csv\":{{\"type\":\"string\"}}}}}}}},\
-{{\"name\":\"minici_permissions\",\"description\":\"Audit CI token least-privilege scopes (Actions: Read, Metadata: Read, Contents: Read for private YAML only) and report 108-attribute telemetry coverage\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"repo\":{{\"type\":\"string\"}},\"vendor\":{{\"type\":\"string\"}},\"billing_csv\":{{\"type\":\"string\"}},\"live\":{{\"type\":\"boolean\"}}}}}}}},\
-{{\"name\":\"minici_anomalies\",\"description\":\"Inspect 7d/23d CI spend burn velocity, projected EOM bill, quota exhaustion day, and missing timeout-minutes exposure\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"path\":{{\"type\":\"string\"}}}}}}}},\
-{{\"name\":\"minici_shrink\",\"description\":\"Generate surgical comment-preserving YAML optimizations (concurrency, timeout-minutes, shallow clone, cache, retention-days, plus optional Rust CI toolchain swapper & scoped rust-everywhere CI converter) verified by shadow DiffReport\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"path\":{{\"type\":\"string\"}},\"security\":{{\"type\":\"boolean\"}},\"rust_tools\":{{\"type\":\"boolean\"}},\"rust_everywhere\":{{\"type\":\"boolean\"}},\"apply\":{{\"type\":\"boolean\"}},\"confirm_write\":{{\"type\":\"boolean\"}}}}}}}},\
-{{\"name\":\"minici_migrate\",\"description\":\"Evaluate safe runner migration (arm64 / high-speed / spot) or 7x7 cross-platform CI translation with 5-Layer Switching TCO payback verdict\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"path\":{{\"type\":\"string\"}},\"from\":{{\"type\":\"string\"}},\"target\":{{\"type\":\"string\"}},\"apply\":{{\"type\":\"boolean\"}},\"confirm_write\":{{\"type\":\"boolean\"}}}}}}}},\
-{{\"name\":\"minici_ask\",\"description\":\"Answer any free-form natural-language CI/CD FinOps question by routing intent via Jev /v1/systemone and grounding 100% of dollar figures in the 24-model engine\",\"inputSchema\":{{\"type\":\"object\",\"properties\":{{\"question\":{{\"type\":\"string\"}},\"path\":{{\"type\":\"string\"}},\"compare_to\":{{\"type\":\"string\"}}}},\"required\":[\"question\"]}}}}\
-]}}}}",
-            id
-        )),
+        "tools/list" => {
+            let tools = concat!(
+                r#"{"tools":["#,
+                r#"{"name":"minici_breakdown","description":"Calculate 24-model CI/CD workflow cost, unit economics, free-tier quota burn, developer wait-time breakdown, and per-job YAML line spans","inputSchema":{"type":"object","properties":{"path":{"type":"string","description":"Repository path or GitHub owner/repo"},"compact":{"type":"boolean","description":"Return the compact agent digest"},"format":{"type":"string","enum":["json","slack"]},"live":{"type":"boolean","description":"Sync fresh GitHub Actions telemetry before analysis"},"sync_first":{"type":"boolean","description":"Persist a fresh telemetry sync before analysis"}}}},"#,
+                r#"{"name":"minici_diff","description":"Compare Pull Request or Merge Request CI workflow cost against a base branch","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"compare_to":{"type":"string"},"compact":{"type":"boolean"},"format":{"type":"string","enum":["json","slack"]},"live":{"type":"boolean"},"sync_first":{"type":"boolean"}}}},"#,
+                r#"{"name":"minici_sync_live","description":"Sync live GitHub Actions telemetry or import a FOCUS v1.1 billing CSV","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"repo":{"type":"string"},"billing_csv":{"type":"string"},"max_runs":{"type":"integer"},"window_days":{"type":"integer"}}}},"#,
+                r#"{"name":"minici_permissions","description":"Audit CI token least-privilege scopes and telemetry field coverage","inputSchema":{"type":"object","properties":{"repo":{"type":"string"},"vendor":{"type":"string"},"billing_csv":{"type":"string"},"live":{"type":"boolean"}}}},"#,
+                r#"{"name":"minici_anomalies","description":"Inspect spend velocity, projected month-end bill, quota exhaustion, and missing timeout-minutes exposure","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"format":{"type":"string","enum":["json","slack"]},"live":{"type":"boolean"},"sync_first":{"type":"boolean"}}}},"#,
+                r#"{"name":"minici_shrink","description":"Generate surgical comment-preserving YAML optimizations verified by a shadow diff","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"format":{"type":"string","enum":["json","slack"]},"security":{"type":"boolean"},"rust_tools":{"type":"boolean"},"rust_everywhere":{"type":"boolean"},"apply":{"type":"boolean"},"confirm_write":{"type":"boolean"}}}},"#,
+                r#"{"name":"minici_migrate","description":"Evaluate safe runner migration or cross-platform CI translation","inputSchema":{"type":"object","properties":{"path":{"type":"string"},"format":{"type":"string","enum":["json","slack"]},"from":{"type":"string"},"target":{"type":"string"},"apply":{"type":"boolean"},"confirm_write":{"type":"boolean"}}}},"#,
+                r#"{"name":"minici_ask","description":"Answer a natural-language CI/CD FinOps question with deterministic cost figures","inputSchema":{"type":"object","properties":{"question":{"type":"string"},"path":{"type":"string"},"compare_to":{"type":"string"}},"required":["question"]}}"#,
+                r#"]}"#
+            );
+            Some(format!(
+                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{}}}",
+                id, tools
+            ))
+        }
         "tools/call" => {
             let tool_name = extract_json_str(trimmed, "name").unwrap_or_else(|| "minici_breakdown".to_string());
             let target_arg = extract_json_str(trimmed, "path")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| default_path.to_path_buf());
             let want_compact = trimmed.contains("\"compact\":true") || trimmed.contains("\"compact\": true");
+            let want_slack = extract_json_str(trimmed, "format")
+                .is_some_and(|format| format.eq_ignore_ascii_case("slack"));
+            let sync_requested =
+                extract_json_bool(trimmed, "live") || extract_json_bool(trimmed, "sync_first");
             let mut is_error = false;
             let payload_json = match tool_name.as_str() {
                 "minici_diff" => {
                     let cmp_str = extract_json_str(trimmed, "compare_to").unwrap_or_else(|| "main".to_string());
                     let ck = mcp_cache_key(
-                        if want_compact { "diff_compact" } else { "diff" },
+                        if want_slack {
+                            "diff_slack"
+                        } else if want_compact {
+                            "diff_compact"
+                        } else {
+                            "diff"
+                        },
                         &target_arg,
-                        &cmp_str,
+                        &format!("{cmp_str}|live={sync_requested}"),
                     );
-                    if let Ok(guard) = MCP_RESPONSE_CACHE.lock() {
-                        if let Some((_, cached)) = guard.iter().find(|(k, _)| k == &ck) {
-                            let text = engine::json_escape(cached);
-                            return Some(format!(
-                                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"content\":[{{\"type\":\"text\",\"text\":\"{}\"}}],\"isError\":false}}}}",
-                                id, text
-                            ));
+                    if !sync_requested {
+                        if let Ok(guard) = MCP_RESPONSE_CACHE.lock() {
+                            if let Some((_, cached)) = guard.iter().find(|(k, _)| k == &ck) {
+                                let text = engine::json_escape(cached);
+                                return Some(format!(
+                                    "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"content\":[{{\"type\":\"text\",\"text\":\"{}\"}}],\"isError\":false}}}}",
+                                    id, text
+                                ));
+                            }
                         }
                     }
                     let cmp_arg = PathBuf::from(&cmp_str);
-                    let base = load_or_analyze_in_repo(&cmp_arg, Some(&target_arg), None, false, true);
-                    let head = load_or_analyze_in_repo(&target_arg, None, Some(base.usage.clone()), false, true);
-                    let diff_obj = compute_diff(&base, &head);
-                    let res = if want_compact {
-                        diff_obj.to_compact_json()
-                    } else {
-                        diff_obj.to_json()
-                    };
-                    if let Ok(mut guard) = MCP_RESPONSE_CACHE.lock() {
-                        if guard.len() >= 32 {
-                            guard.remove(0);
+                    let head = mcp_analyze_target(&target_arg, None, sync_requested);
+                    let res = match head {
+                        Ok(head) => {
+                            let base = load_or_analyze_in_repo(
+                                &cmp_arg,
+                                Some(&target_arg),
+                                Some(head.usage.clone()),
+                                false,
+                                true,
+                            );
+                            let diff_obj = compute_diff(&base, &head);
+                            if want_slack {
+                                render_slack_mrkdwn_diff(&diff_obj)
+                            } else if want_compact {
+                                diff_obj.to_compact_json()
+                            } else {
+                                diff_obj.to_json()
+                            }
                         }
-                        guard.push((ck, res.clone()));
+                        Err(error) => {
+                            is_error = true;
+                            format!("{{\"error\":\"{}\"}}", engine::json_escape(&error))
+                        }
+                    };
+                    if !sync_requested {
+                        if let Ok(mut guard) = MCP_RESPONSE_CACHE.lock() {
+                            if guard.len() >= 32 {
+                                guard.remove(0);
+                            }
+                            guard.push((ck, res.clone()));
+                        }
                     }
                     res
                 }
@@ -254,25 +338,21 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                         .unwrap_or(30)
                         .clamp(1, 365);
                     let max_runs = extract_json_u32(trimmed, "max_runs").unwrap_or(300) as usize;
-                    let save_dir = if target_arg.exists() {
-                        target_arg.clone()
-                    } else {
-                        env::var("HOME")
-                            .map(|h| {
-                                Path::new(&h)
-                                    .join(".minici")
-                                    .join("cache")
-                                    .join("telemetry")
-                                    .join(target_arg.to_string_lossy().replace(['/', ':', '.'], "_"))
-                            })
-                            .unwrap_or_else(|_| env::temp_dir().join("minici_mcp_telemetry"))
-                    };
+                    let target_spec = repo_opt
+                        .clone()
+                        .unwrap_or_else(|| target_arg.to_string_lossy().to_string());
+                    let (save_dir, _, _) = resolve_target_to_dir_ext(&target_spec, false, true);
                     if let Some(csv_file) = extract_json_str(trimmed, "billing_csv") {
                         match telemetry::parse_universal_billing_csv(Path::new(&csv_file), repo_opt.as_deref()) {
                             Ok(raw_snap) => {
                                 let snap = raw_snap.merge_invoice_onto_existing(&save_dir);
-                                let _ = snap.save_lockfile(&save_dir);
-                                snap.to_json()
+                                match snap.save_lockfile(&save_dir) {
+                                    Ok(_) => snap.to_json(),
+                                    Err(error) => {
+                                        is_error = true;
+                                        format!("{{\"error\":\"{}\"}}", engine::json_escape(&error))
+                                    }
+                                }
                             }
                             Err(e) => {
                                 is_error = true;
@@ -285,29 +365,42 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                             .unwrap_or_else(|| target_arg.display().to_string());
                         match telemetry::sync_github_live_telemetry_window(&slug, Some(&save_dir), max_runs, window_days) {
                             Ok(snap) => snap.to_json(),
-                            Err(e) => format!(
-                                "{{\"status\":\"offline_fallback\",\"repo\":\"{}\",\"note\":\"{}\"}}",
-                                engine::json_escape(&slug),
-                                engine::json_escape(&e)
-                            ),
+                            Err(error) => {
+                                is_error = true;
+                                format!("{{\"error\":\"{}\"}}", engine::json_escape(&error))
+                            }
                         }
                     }
                 }
                 "minici_anomalies" => {
-                    let rep = load_or_analyze_in_repo(&target_arg, None, None, false, true);
-                    let cc = &rep.cost_components;
-                    format!(
-                        "{{\"target_path\":\"{}\",\"provenance_mode\":\"{}\",\"burn_velocity_7d_vs_30d_ratio\":{:.2},\"spend_anomaly_alert_active\":{},\"projected_eom_compute_usd\":{:.2},\"projected_quota_exhaustion_day\":{},\"jobs_missing_timeout_minutes_count\":{},\"hung_job_360m_worst_case_exposure_usd\":{:.2},\"cost_per_merged_pr_usd\":{:.2}}}",
-                        engine::json_escape(&rep.target_path),
-                        engine::json_escape(&rep.provenance_mode),
-                        cc.burn_velocity_7d_vs_30d_ratio,
-                        cc.spend_anomaly_alert_active,
-                        cc.projected_eom_compute_usd,
-                        cc.projected_quota_exhaustion_day,
-                        cc.jobs_missing_timeout_minutes_count,
-                        cc.hung_job_360m_worst_case_exposure_usd,
-                        cc.cost_per_merged_pr_usd
-                    )
+                    match mcp_analyze_target(&target_arg, None, sync_requested) {
+                        Ok(rep) if want_slack => render_slack_mrkdwn_anomalies(&rep),
+                        Ok(rep) => {
+                            let cc = &rep.cost_components;
+                            let diagnostic = if rep.total_workflows == 0 {
+                                "\"no_workflows_detected\""
+                            } else {
+                                "null"
+                            };
+                            format!(
+                                "{{\"diagnostic\":{},\"target_path\":\"{}\",\"provenance_mode\":\"{}\",\"burn_velocity_7d_vs_30d_ratio\":{:.2},\"spend_anomaly_alert_active\":{},\"projected_eom_compute_usd\":{:.2},\"projected_quota_exhaustion_day\":{},\"jobs_missing_timeout_minutes_count\":{},\"hung_job_360m_worst_case_exposure_usd\":{:.2},\"cost_per_merged_pr_usd\":{:.2}}}",
+                                diagnostic,
+                                engine::json_escape(&rep.target_path),
+                                engine::json_escape(&rep.provenance_mode),
+                                cc.burn_velocity_7d_vs_30d_ratio,
+                                cc.spend_anomaly_alert_active,
+                                cc.projected_eom_compute_usd,
+                                cc.projected_quota_exhaustion_day,
+                                cc.jobs_missing_timeout_minutes_count,
+                                cc.hung_job_360m_worst_case_exposure_usd,
+                                cc.cost_per_merged_pr_usd
+                            )
+                        }
+                        Err(error) => {
+                            is_error = true;
+                            format!("{{\"error\":\"{}\"}}", engine::json_escape(&error))
+                        }
+                    }
                 }
                 "minici_shrink" => {
                     let want_apply = trimmed.contains("\"apply\":true") || trimmed.contains("\"apply\": true");
@@ -322,7 +415,7 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                     let with_fixer = trimmed.contains("\"with_fixer\":true") || trimmed.contains("\"with_fixer\": true");
                     let rust_tools = trimmed.contains("\"rust_tools\":true") || trimmed.contains("\"rust_tools\": true");
                     let rust_everywhere = trimmed.contains("\"rust_everywhere\":true") || trimmed.contains("\"rust_everywhere\": true");
-                    optimizer::run_surgical_optimizer_with_opts(
+                    let receipt = optimizer::run_surgical_optimizer_with_opts(
                         &target_arg,
                         "shrink",
                         "arm64",
@@ -334,8 +427,12 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                             rust_everywhere,
                             ..Default::default()
                         },
-                    )
-                    .to_json()
+                    );
+                    if want_slack {
+                        receipt.render_slack_mrkdwn()
+                    } else {
+                        receipt.to_json()
+                    }
                 }
                 "minici_migrate" => {
                     let want_apply = trimmed.contains("\"apply\":true") || trimmed.contains("\"apply\": true");
@@ -348,7 +445,7 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                     }
                     let target_mode = extract_json_str(trimmed, "target").unwrap_or_else(|| "arm64".to_string());
                     let from_vendor = extract_json_str(trimmed, "from");
-                    optimizer::run_surgical_optimizer_with_opts(
+                    let receipt = optimizer::run_surgical_optimizer_with_opts(
                         &target_arg,
                         "migrate",
                         &target_mode,
@@ -357,8 +454,12 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                             from_vendor,
                             ..Default::default()
                         },
-                    )
-                    .to_json()
+                    );
+                    if want_slack {
+                        receipt.render_slack_mrkdwn()
+                    } else {
+                        receipt.to_json()
+                    }
                 }
                 "minici_ask" => {
                     let q = extract_json_str(trimmed, "question")
@@ -369,30 +470,43 @@ pub fn handle_mcp_jsonrpc_line(line: &str, default_path: &Path) -> Option<String
                 }
                 "minici_breakdown" => {
                     let ck = mcp_cache_key(
-                        if want_compact { "breakdown_compact" } else { "breakdown" },
+                        if want_slack {
+                            "breakdown_slack"
+                        } else if want_compact {
+                            "breakdown_compact"
+                        } else {
+                            "breakdown"
+                        },
                         &target_arg,
-                        "",
+                        &format!("live={sync_requested}"),
                     );
-                    if let Ok(guard) = MCP_RESPONSE_CACHE.lock() {
-                        if let Some((_, cached)) = guard.iter().find(|(k, _)| k == &ck) {
-                            let text = engine::json_escape(cached);
-                            return Some(format!(
-                                "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"content\":[{{\"type\":\"text\",\"text\":\"{}\"}}],\"isError\":false}}}}",
-                                id, text
-                            ));
+                    if !sync_requested {
+                        if let Ok(guard) = MCP_RESPONSE_CACHE.lock() {
+                            if let Some((_, cached)) = guard.iter().find(|(k, _)| k == &ck) {
+                                let text = engine::json_escape(cached);
+                                return Some(format!(
+                                    "{{\"jsonrpc\":\"2.0\",\"id\":{},\"result\":{{\"content\":[{{\"type\":\"text\",\"text\":\"{}\"}}],\"isError\":false}}}}",
+                                    id, text
+                                ));
+                            }
                         }
                     }
-                    let rep = load_or_analyze_in_repo(&target_arg, None, None, false, true);
-                    let res = if want_compact {
-                        rep.to_compact_json()
-                    } else {
-                        rep.to_json()
-                    };
-                    if let Ok(mut guard) = MCP_RESPONSE_CACHE.lock() {
-                        if guard.len() >= 32 {
-                            guard.remove(0);
+                    let res = match mcp_analyze_target(&target_arg, None, sync_requested) {
+                        Ok(rep) if want_slack => render_slack_mrkdwn_breakdown(&rep),
+                        Ok(rep) if want_compact => rep.to_compact_json(),
+                        Ok(rep) => rep.to_json(),
+                        Err(error) => {
+                            is_error = true;
+                            format!("{{\"error\":\"{}\"}}", engine::json_escape(&error))
                         }
-                        guard.push((ck, res.clone()));
+                    };
+                    if !sync_requested {
+                        if let Ok(mut guard) = MCP_RESPONSE_CACHE.lock() {
+                            if guard.len() >= 32 {
+                                guard.remove(0);
+                            }
+                            guard.push((ck, res.clone()));
+                        }
                     }
                     res
                 }
@@ -444,6 +558,13 @@ fn extract_json_u32(raw: &str, key: &str) -> Option<u32> {
     digits.parse::<u32>().ok()
 }
 
+fn extract_json_bool(raw: &str, key: &str) -> bool {
+    let needle = format!("\"{}\":", key);
+    raw.find(&needle)
+        .map(|idx| raw[idx + needle.len()..].trim_start().starts_with("true"))
+        .unwrap_or(false)
+}
+
 fn extract_json_str(raw: &str, key: &str) -> Option<String> {
     let needle = format!("\"{}\":", key);
     let idx = raw.find(&needle)?;
@@ -475,13 +596,7 @@ fn extract_json_str(raw: &str, key: &str) -> Option<String> {
 
 /// Resolves a local path, a remote Git URL (`https://github.com/owner/repo` or `owner/repo`),
 /// or a local Git branch/ref (`main`, `HEAD~1`, `origin/main`) into a persistent cached or local directory.
-fn resolve_target_to_dir_ext(raw_spec: &str, force_refresh: bool, quiet: bool) -> (PathBuf, Option<PathBuf>, String) {
-    let p = Path::new(raw_spec);
-    if p.exists() {
-        return (p.to_path_buf(), None, raw_spec.to_string());
-    }
-
-    // Check if `raw_spec` is a Git URL (`https://...`, `git@...`) or `owner/repo` shorthand
+fn is_remote_repo_spec(raw_spec: &str) -> bool {
     let is_url = raw_spec.starts_with("https://")
         || raw_spec.starts_with("http://")
         || raw_spec.starts_with("git@");
@@ -489,8 +604,26 @@ fn resolve_target_to_dir_ext(raw_spec: &str, force_refresh: bool, quiet: bool) -
         && raw_spec.split('/').count() == 2
         && !raw_spec.starts_with('.')
         && !raw_spec.contains(' ');
+    is_url || is_owner_repo
+}
 
-    if is_url || is_owner_repo {
+fn noninteractive_git_command() -> Command {
+    let mut command = Command::new("git");
+    command
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env_remove("GIT_ASKPASS")
+        .env_remove("SSH_ASKPASS");
+    command
+}
+
+fn resolve_target_to_dir_ext(raw_spec: &str, force_refresh: bool, quiet: bool) -> (PathBuf, Option<PathBuf>, String) {
+    let p = Path::new(raw_spec);
+    if p.exists() {
+        return (p.to_path_buf(), None, raw_spec.to_string());
+    }
+
+    // Check if `raw_spec` is a Git URL (`https://...`, `git@...`) or `owner/repo` shorthand
+    if is_remote_repo_spec(raw_spec) {
         let slug = raw_spec
             .trim_start_matches("https://github.com/")
             .trim_start_matches("http://github.com/")
@@ -648,9 +781,9 @@ fn resolve_target_to_dir_ext(raw_spec: &str, force_refresh: bool, quiet: bool) -
             }
         }
 
-        // 2. Check if a verified snapshot exists in `/Users/araza/personal/top10-github-repos/` (Instant Offline/Local Fallback!)
-        if let Ok(home) = env::var("HOME") {
-            let top10 = Path::new(&home).join("personal").join("top10-github-repos");
+        // 2. Check the configured directory for offline workflow snapshots.
+        if let Some(top10) = env::var_os("MINICI_SNAPSHOT_DIR").filter(|dir| !dir.is_empty()) {
+            let top10 = PathBuf::from(top10);
             if top10.exists() {
                 let norm = slug.to_lowercase().replace(['.', '_'], "-");
                 if let Ok(entries) = fs::read_dir(&top10) {
@@ -688,7 +821,7 @@ fn resolve_target_to_dir_ext(raw_spec: &str, force_refresh: bool, quiet: bool) -
             let _ = fs::create_dir_all(parent);
         }
         let clone_url = format!("https://github.com/{}.git", slug);
-        let status = Command::new("git")
+        let status = noninteractive_git_command()
             .args([
                 "clone",
                 "--depth",
@@ -947,11 +1080,21 @@ fn minici_credentials_path() -> PathBuf {
     Path::new(&home).join(".minici").join("credentials.json")
 }
 
+/// Single source of truth for the MiniCI API origin. Override with `MINICI_API_URL`
+/// (`MINICI_CLOUD_URL` is still honored for existing setups).
 fn default_cloud_api_url() -> String {
-    env::var("MINICI_CLOUD_URL")
-        .unwrap_or_else(|_| "https://minici-cost-action.raza-aamir01.workers.dev".to_string())
+    env::var("MINICI_API_URL")
+        .or_else(|_| env::var("MINICI_CLOUD_URL"))
+        .unwrap_or_else(|_| "https://minici.dev".to_string())
         .trim_end_matches('/')
         .to_string()
+}
+
+/// Polar checkout link shown in CLI hints. Override with `MINICI_CHECKOUT_URL`.
+fn polar_checkout_url() -> String {
+    env::var("MINICI_CHECKOUT_URL").unwrap_or_else(|_| {
+        "https://buy.polar.sh/polar_cl_SCcWdjeIJvtwoa3JKBo5ouVXBL0yBv40bzuZr36iPMm".to_string()
+    })
 }
 
 fn load_cloud_credentials_from(p: &Path, default_url: &str) -> (Option<String>, String) {
@@ -2164,7 +2307,7 @@ fn print_subcommand_help(sub: &str) {
                --compare-to <REF_OR_PATH>     Base Git ref (e.g. main, origin/main, HEAD~1) or directory\n\
                --base-path <PATH_OR_REF>      Explicit base directory or Git ref\n\
                --head-path <PATH>             Explicit head directory\n\
-               --format <FMT>                 table, markdown (or md), or json [default: table]\n\
+               --format <FMT>                 table, markdown (or md), json, or slack [default: table]\n\
                --report, --out-file <FILE>    Write diff output to file\n\
                --tier <TIER>                  auto, free, pro, team, enterprise, or paid [default: auto]\n\
                --prs-per-week <NUM>           Pull requests per week [default: 25]\n\
@@ -2172,6 +2315,13 @@ fn print_subcommand_help(sub: &str) {
                --dev-hourly-rate <USD>        Developer hourly rate in USD [default: 65]\n\
                --region <REGION>              Cloud region for self-hosted quotes [default: us-east-1]\n\
                --quiet, -q                    Suppress stdout banner when writing --out-file"
+        ),
+        "anomalies" | "why" => println!(
+            "Usage: minici anomalies [OPTIONS]\n\n\
+             Inspect CI spend velocity, projected month-end cost, quota exhaustion, timeout exposure, and savings.\n\n\
+             OPTIONS:\n\
+               --path, --repo <PATH_OR_URL>   Repository directory or public GitHub slug [default: .]\n\
+               --format <table|json|slack>    Output format [default: table]"
         ),
         "comment" => println!(
             "Usage: minici comment [github|gitlab|slack] [OPTIONS]\n\n\
@@ -2193,7 +2343,7 @@ fn print_subcommand_help(sub: &str) {
         ),
         "permissions" => println!(
             "Usage: minici permissions [check|audit|consent] [OPTIONS]\n\n\
-             Verify least-privilege zero-source-code token security, 108-attribute telemetry coverage,\n\
+             Check that tokens are least-privilege and read-only, report telemetry field coverage,\n\
              and manage explicit user consent (`~/.minici/consent.json`) for ambient host credentials.\n\n\
              SUBCOMMANDS:\n\
                check, audit                   Run least-privilege read-only token & coverage audit\n\
@@ -2211,13 +2361,14 @@ fn print_subcommand_help(sub: &str) {
         ),
         "sync" => println!(
             "Usage: minici sync [OPTIONS]\n\n\
-             Sync live GitHub/GitLab/CircleCI/Bitbucket CI telemetry (ETag 304) or billing CSV into .minici/telemetry.lock.json.\n\n\
+             Sync live GitHub/GitLab/CircleCI/Bitbucket CI telemetry (ETag 304) or billing CSV into .minici/telemetry.lock.json.\n\
+             For GitHub, `sync --repo` writes the lock file under `~/.minici/cache/repos/<owner>_<repo>/`; pass `--path` to use a local checkout instead. Use `telemetry pull` for CSV output of other vendors.\n\n\
              OPTIONS:\n\
                --path <DIR>                   Repository root for .minici/telemetry.lock.json [default: .]\n\
                --repo <OWNER/REPO>            GitHub repository slug\n\
-               --gitlab <GROUP/PROJECT>       GitLab project path or ID\n\
-               --circleci <ORG/REPO>          CircleCI v2 project slug\n\
-               --bitbucket <WORKSPACE/REPO>   Bitbucket repository slug\n\
+               --gitlab <GROUP/PROJECT>       GitLab project path or ID (live API pull)\n\
+               --circleci <ORG/REPO>          CircleCI v2 project slug (live API pull)\n\
+               --bitbucket <WORKSPACE/REPO>   Bitbucket repository slug (live API pull)\n\
                --billing-csv <FILE>           FOCUS v1.1 or vendor billing CSV/TSV file\n\
                --days, --window-days <NUM>    Observation window in days (1..365) [default: 30]\n\
                --max-runs <NUM>               Maximum workflow runs to sample across pages [default: 300]\n\
@@ -2225,41 +2376,42 @@ fn print_subcommand_help(sub: &str) {
         ),
         "shrink" => println!(
             "Usage: minici shrink [OPTIONS]\n\n\
-             Generate or apply surgical comment-preserving workflow optimizations verified by shadow DiffReport.\n\n\
+             Suggest or apply comment-preserving workflow optimizations, verified by a before/after diff report.\n\n\
              OPTIONS:\n\
                --path, --repo <DIR_OR_FILE>   Repository directory or workflow YAML [default: .]\n\
                --rust-tools                   Swap legacy CI tools (pip/flake8/black/eslint/prettier/cargo test) to Rust (uv/ruff/biome/nextest)\n\
                --rust-everywhere              Also convert standalone bespoke CI scripts (scripts/*.py, tools/*.js, ci/*.sh) into cached Rust binaries\n\
                --security                     Inject least-privilege GITHUB_TOKEN permissions\n\
-               --with-fixer                   Delegate 5-Pillar SHA-pinning pass to minici-yaml-fixer\n\
+               --with-fixer                   Also pin actions to commit SHAs, via the minici-yaml-fixer tool\n\
                --apply, --write               Write verified comment-preserving patches to disk\n\
                --suggest-pr                   Emit GitHub PR committable ```suggestion Markdown blocks\n\
-               --format <table|markdown|json> Output format [default: table]"
+               --format <table|markdown|json|slack> Output format [default: table]"
         ),
         "accelerate" => println!(
             "Usage: minici accelerate [OPTIONS]\n\n\
-             Two-tier Rust CI acceleration: drop-in Rust toolchains (MINICI-RUST-012) + scoped rust-everywhere CI-script converter (MINICI-RUST-EVERYWHERE-013).\n\n\
+             Swap CI steps to Rust toolchains (uv, ruff, biome, nextest) and, with --apply, optionally convert CI scripts to Rust binaries.\n\
+             Rule IDs: MINICI-RUST-012 (toolchains), MINICI-RUST-EVERYWHERE-013 (script converter).\n\n\
              OPTIONS:\n\
                --path, --repo <DIR_OR_FILE>   Repository directory or workflow YAML [default: .]\n\
                --apply, --write               Write verified YAML patches + .minici/rust-everywhere/<tool>/ crates to disk\n\
                --suggest-pr                   Emit GitHub PR committable ```suggestion Markdown blocks\n\
-               --format <table|markdown|json> Output format [default: table]"
+               --format <table|markdown|json|slack> Output format [default: table]"
         ),
         "migrate" => println!(
             "Usage: minici migrate [OPTIONS]\n\n\
-             Evaluate or apply 6-gate verified runner & platform migrations with 5-Layer Switching TCO verdict.\n\n\
+             Evaluate or apply verified runner and platform migrations, with a cost payback verdict.\n\n\
              OPTIONS:\n\
                --path, --repo <DIR_OR_FILE>   Repository directory or workflow YAML [default: .]\n\
-               --to, --target <TARGET>        github-arm64, ubuntu-slim, self-hosted, aws-spot, gitlab-ci, circleci, etc.\n\
+               --to, --target <TARGET>        github-arm64, ubuntu-slim, self-hosted, aws-spot, gitlab-ci, circleci, or bitbucket\n\
                --apply, --write               Write verified runner migrations to disk\n\
                --suggest-pr                   Emit GitHub PR committable ```suggestion Markdown blocks\n\
-               --format <table|markdown|json> Output format [default: table]"
+               --format <table|markdown|json|slack> Output format [default: table]"
         ),
         "catalog" => println!(
             "Usage: minici catalog [list|sync|set|reset] [OPTIONS]\n\n\
              Inspect, filter, sync, or override the Multi-Vendor & Cloud Compute Pricing SKU Catalog.\n\n\
              SUBCOMMANDS & OPTIONS:\n\
-               list [--filter <SUBSTR>]       Print compiled & overridden SKUs as JSON\n\
+               list [--filter <SUBSTR>]       Print compiled CI and cloud VM SKUs as JSON\n\
                sync [--cloud] [--live] [--rates-url <URL>]  Sync pricing overrides & cloud VM quotes\n\
                set <SKU> <RATE_PER_MIN_USD>   Hot-reload custom rate without recompiling\n\
                reset                          Restore official 2026 baseline rates"
@@ -2269,14 +2421,16 @@ fn print_subcommand_help(sub: &str) {
              Resolve AWS EC2, GCP Compute Engine, or Azure VM On-Demand & Spot pricing.\n\n\
              OPTIONS:\n\
                --region <REGION>              Cloud region (e.g. us-east-1, sa-east-1, asia-northeast1, westeurope)\n\
-               --live                         Refresh from upstream cloud pricing API when configured\n\
+               --live                         Request live Infracost pricing; uses configured API credentials or a consented CLI, otherwise explains the embedded fallback\n\
+               --verbose, --debug, -v         Trace credential discovery, consent, request, timeout, parsing, and fallback to stderr; never prints API keys\n\
                --format <table|json>          Output format [default: table]"
         ),
         "telemetry" => println!(
             "Usage: minici telemetry pull [OPTIONS]\n\n\
              Pull live GitHub, GitLab CI, CircleCI v2, or Bitbucket Pipelines run telemetry.\n\n\
              OPTIONS:\n\
-               --repo <OWNER/REPO>            Sync GitHub Actions telemetry into .minici/telemetry.lock.json\n\
+               --repo <OWNER/REPO>            GitHub: writes to remote cache unless --path selects a local checkout\n\
+               --path <DIR>                   Local checkout destination for the telemetry lock file\n\
                --gitlab <GROUP/PROJECT>       Pull GitLab CI job telemetry into normalized CSV\n\
                --circleci <ORG/REPO>          Pull CircleCI v2 workflow insights into normalized CSV\n\
                --bitbucket <WORKSPACE/REPO>   Pull Bitbucket Pipelines step telemetry into normalized CSV\n\
@@ -2286,11 +2440,16 @@ fn print_subcommand_help(sub: &str) {
         ),
         "mcp" => println!(
             "Usage: minici mcp [--path <DIR>]\n\n\
-             Start 8-tool JSON-RPC 2.0 stdio MCP server (supports both NDJSON & Content-Length framing)."
+             Run the 8-tool JSON-RPC 2.0 MCP server over stdio (NDJSON and Content-Length framing both accepted).\n\n\
+             OPTIONS:\n\
+               --path <DIR>                   Repository directory the tools operate on [default: current directory]"
         ),
         "ask" => println!(
             "Usage: minici ask \"<QUESTION>\" [OPTIONS]\n\n\
-             Answer any natural-language CI/CD FinOps question via Jev /v1/systemone intent routing + live 24-model math.\n\n\
+             Answer a CI/CD cost question in plain language, using live cost math.\n\
+             Data flow: routing is local and deterministic unless MINICI_JEV_URL (or JEV_SYSTEMONE_URL) is set,\n\
+             or MINICI_INTERNAL_REASONER=llm_plus_jev selects the local Ollaya endpoint (127.0.0.1:11435, 500 ms timeout).\n\
+             Unavailable or low-confidence responses fall back to deterministic Rust rules.\n\n\
              OPTIONS:\n\
                --path, --repo <PATH_OR_URL>   Repository directory or GitHub slug [default: .]\n\
                --compare-to <REF_OR_PATH>     Optional base Git ref for PR diff questions\n\
@@ -2298,7 +2457,11 @@ fn print_subcommand_help(sub: &str) {
         ),
         "self-update" | "upgrade" => println!(
             "Usage: minici self-update [--install-dir <DIR>] [--quiet]\n\n\
-             Sync pricing overrides, verify 0.00% catalog drift, and install binary into target directory."
+             Refresh local pricing overrides from the compiled catalog and cached cloud quotes, check catalog drift, and copy this binary to the install directory.\n\
+             This does not download a newer release or request live Infracost pricing.\n\n\
+             OPTIONS:\n\
+               --install-dir <DIR>            Directory to install the binary into\n\
+               --quiet, -q                    Suppress progress output"
         ),
         "init-hooks" => println!(
             "Usage: minici init-hooks [--path <DIR>]\n\n\
@@ -2306,9 +2469,78 @@ fn print_subcommand_help(sub: &str) {
         ),
         "launch-pack" => println!(
             "Usage: minici launch-pack [--feature <NAME>] [--out-file <FILE>]\n\n\
-             Generate 6-Channel Launch & Partner Profile Pack Markdown."
+             Generate launch and partner-profile Markdown for a feature.\n\n\
+             OPTIONS:\n\
+               --feature <NAME>               Feature name to write the pack about\n\
+               --out-file <FILE>              Write Markdown to a file instead of stdout"
+        ),
+        "login" => println!(
+            "Usage: minici login [KEY] [OPTIONS]\n\n\
+             Save, verify, or remove an optional Polar.sh Cloud License Key for paid plans.\n\
+             Plans (as of 0.9.2, may change): Starter $1, Pro $10, Team Flex.\n\n\
+             OPTIONS:\n\
+               [KEY], --key, --token <KEY>    License key to save (a key on the command line may end up in shell history)\n\
+               --status                       Show the saved license status\n\
+               --logout                       Remove the saved license key\n\
+               --api-url, --url <URL>         Cloud API base URL override\n\
+               --quiet, -q                    Suppress banners"
+        ),
+        "share" => println!(
+            "Usage: minici share [OPTIONS]\n\n\
+             Upload an unlisted HTML/JSON FinOps report to MiniCI Cloud and print its /r/<id> link. Requires a paid plan (see `minici login --help`).\n\n\
+             OPTIONS:\n\
+               --path, --repo <DIR>           Repository to report on [default: .]\n\
+               --key <KEY>                    License key override for this run\n\
+               --api-url, --url <URL>         Cloud API base URL override\n\
+               --format <FMT>                 Output format for the result [default: text]\n\
+               --quiet, -q                    Suppress banners"
+        ),
+        "cloud-sync" => println!(
+            "Usage: minici cloud-sync [OPTIONS]\n\n\
+             Push anonymized run KPIs to the 30d/365d Cloud Trend Ledger. Requires a paid plan (see `minici login --help`).\n\n\
+             OPTIONS:\n\
+               --path, --repo <DIR>           Repository to sample [default: .]\n\
+               --compare-to <REF_OR_PATH>     Base Git ref or directory for PR delta KPIs\n\
+               --enforce-policy               Exit 1 if the PR's monthly cost delta exceeds the org policy threshold\n\
+               --key <KEY>                    License key override for this run\n\
+               --api-url, --url <URL>         Cloud API base URL override\n\
+               --format <FMT>                 Output format for the result [default: text]\n\
+               --quiet, -q                    Suppress banners"
         ),
         _ => print_help(),
+    }
+}
+
+fn render_vendor_sync_result(
+    format: &str,
+    vendor: &str,
+    cli_flag: &str,
+    target: &str,
+    output_csv: &Path,
+    success_label: &str,
+    result: Result<usize, String>,
+) -> String {
+    match result {
+        Ok(records) if format == "json" => format!(
+            "{{\"status\":\"synced\",\"vendor\":\"{}\",\"target\":\"{}\",\"records\":{},\"output_csv\":\"{}\"}}",
+            engine::json_escape(vendor),
+            engine::json_escape(target),
+            records,
+            engine::json_escape(&output_csv.display().to_string())
+        ),
+        Ok(records) => format!(
+            "✅ Pulled {} {} -> {}",
+            records,
+            success_label,
+            output_csv.display()
+        ),
+        Err(error) if format == "json" => format!(
+            "{{\"status\":\"offline_fallback\",\"vendor\":\"{}\",\"target\":\"{}\",\"note\":\"{}\"}}",
+            engine::json_escape(vendor),
+            engine::json_escape(target),
+            engine::json_escape(&error)
+        ),
+        Err(error) => format!("✓ minici sync {} offline fallback: {}", cli_flag, error),
     }
 }
 
@@ -2384,12 +2616,14 @@ fn main() {
         return;
     }
     if args[0] == "--version" || args[0] == "-V" || args[0] == "version" {
-        println!("minici 0.9.1");
+        println!("minici {}", env!("CARGO_PKG_VERSION"));
         return;
     }
 
     // Allow running `minici --format json` or `minici --repo ...` without typing `breakdown`
-    let (sub, rest): (&str, &[String]) = if args[0].starts_with('-') {
+    let (sub, rest): (&str, &[String]) = if args[0] == "--ask" || args.iter().any(|a| a == "--ask") {
+        ("ask", &args[..])
+    } else if args[0].starts_with('-') {
         ("breakdown", &args[..])
     } else {
         (args[0].as_str(), &args[1..])
@@ -2401,6 +2635,36 @@ fn main() {
     }
 
     match sub {
+        "anomalies" | "why" => {
+            let mut path = PathBuf::from(".");
+            let mut format = "table".to_string();
+            let mut i = 0;
+            while i < rest.len() {
+                match rest[i].as_str() {
+                    "--path" | "--repo" => {
+                        if i + 1 < rest.len() {
+                            path = PathBuf::from(&rest[i + 1]);
+                            i += 1;
+                        }
+                    }
+                    "--format" => {
+                        if i + 1 < rest.len() {
+                            format = rest[i + 1].clone();
+                            i += 1;
+                        }
+                    }
+                    _ => {}
+                }
+                i += 1;
+            }
+            let report = load_or_analyze_ext(&path, None, false, format == "json");
+            let output = match format.as_str() {
+                "slack" => render_slack_mrkdwn_anomalies(&report),
+                "json" => report.to_json(),
+                _ => render_cli_compact_summary(&report),
+            };
+            println!("{}", output);
+        }
         "breakdown" => {
             let mut path = PathBuf::from(".");
             let mut format = "table".to_string();
@@ -2585,9 +2849,23 @@ fn main() {
                     infer_github_slug_from_dir(&res_dir)
                 };
                 if let Some(repo_slug) = slug {
-                    if let Ok(snap) = telemetry::sync_github_live_telemetry_window(&repo_slug, Some(&res_dir), max_runs, window_days) {
-                        telem_override = Some(snap);
+                    match telemetry::sync_github_live_telemetry_window(
+                        &repo_slug,
+                        Some(&res_dir),
+                        max_runs,
+                        window_days,
+                    ) {
+                        Ok(snapshot) => telem_override = Some(snapshot),
+                        Err(error) if !quiet => eprintln!(
+                            "⚠️ Live telemetry sync failed for `{}`; using deterministic local analysis: {}",
+                            repo_slug, error
+                        ),
+                        Err(_) => {}
                     }
+                } else if !quiet {
+                    eprintln!(
+                        "⚠️ Live telemetry sync skipped: no GitHub repository could be inferred."
+                    );
                 }
             }
             if let Some(ref csv_path) = billing_csv {
@@ -2616,7 +2894,7 @@ fn main() {
             let report = if let Some(telem) = telem_override {
                 let raw_s = path.to_str().unwrap_or(".");
                 let (res_dir, cleanup, disp) =
-                    resolve_target_to_dir_ext(raw_s, force_refresh, quiet || format == "json");
+                    resolve_target_to_dir_ext(raw_s, force_refresh, true);
                 let mut r = analyze_path_with_telemetry(&res_dir, Some(cfg), Some(telem));
                 r.target_path = disp;
                 if let Some(tmp) = cleanup {
@@ -2688,6 +2966,7 @@ fn main() {
                     }
                 }
                 "markdown" | "md" => render_breakdown_markdown(&report),
+                "slack" => render_slack_mrkdwn_breakdown(&report),
                 "html" | "htm" => render_breakdown_html(&report),
                 "csv" => render_breakdown_csv(&report),
                 _ => render_cli_compact_summary(&report),
@@ -2711,7 +2990,7 @@ fn main() {
             if !quiet {
                 println!("{}", rendered);
             } else if out_file.is_none() {
-                if format == "json" {
+                if format == "json" || format == "slack" {
                     println!("{}", rendered);
                 } else {
                     println!(
@@ -2860,6 +3139,7 @@ fn main() {
                     }
                 }
                 "markdown" | "md" => render_diff_markdown(&diff),
+                "slack" => render_slack_mrkdwn_diff(&diff),
                 _ => render_cli_compact_diff(&diff),
             };
 
@@ -2868,7 +3148,7 @@ fn main() {
                     let _ = fs::create_dir_all(parent);
                 }
                 let _ = fs::write(out, &rendered);
-            } else if !quiet || format == "json" {
+            } else if !quiet || format == "json" || format == "slack" {
                 println!("{}", rendered);
             }
             if !quiet && out_file.is_some() {
@@ -3348,6 +3628,7 @@ fn main() {
 
         "sync" => {
             let mut path = PathBuf::from(".");
+            let mut path_explicit = false;
             let mut repo_slug: Option<String> = None;
             let mut gitlab_proj: Option<String> = None;
             let mut bitbucket_slug: Option<String> = None;
@@ -3362,6 +3643,7 @@ fn main() {
                     "--path" => {
                         if i + 1 < rest.len() {
                             path = PathBuf::from(&rest[i + 1]);
+                            path_explicit = true;
                             i += 1;
                         }
                     }
@@ -3417,45 +3699,87 @@ fn main() {
                 }
                 i += 1;
             }
+            let target_spec = if path_explicit {
+                path.to_string_lossy().to_string()
+            } else {
+                repo_slug
+                    .clone()
+                    .unwrap_or_else(|| path.to_string_lossy().to_string())
+            };
+            let (repo_save_dir, _, _) = if is_remote_repo_spec(&target_spec) {
+                resolve_target_to_dir_ext(&target_spec, false, true)
+            } else {
+                (path.clone(), None, target_spec.clone())
+            };
             if let Some(ref gl) = gitlab_proj {
                 let csv_dest = path.join(".minici").join("gitlab_telemetry.csv");
-                match telemetry::pull_gitlab_telemetry_csv(gl, &csv_dest) {
-                    Ok(n) => {
-                        if let Ok(snap) = telemetry::parse_universal_billing_csv(&csv_dest, Some(gl)) {
-                            let _ = snap.save_lockfile(&path);
-                        }
-                        println!("✅ Pulled {} GitLab CI jobs -> {}", n, csv_dest.display());
+                let result = telemetry::pull_gitlab_telemetry_csv(gl, &csv_dest);
+                if result.is_ok() {
+                    if let Ok(snap) = telemetry::parse_universal_billing_csv(&csv_dest, Some(gl)) {
+                        let _ = snap.save_lockfile(&path);
                     }
-                    Err(e) => println!("✓ minici sync --gitlab offline fallback: {}", e),
                 }
+                println!(
+                    "{}",
+                    render_vendor_sync_result(
+                        &format,
+                        "gitlab-ci",
+                        "--gitlab",
+                        gl,
+                        &csv_dest,
+                        "GitLab CI jobs",
+                        result
+                    )
+                );
             } else if let Some(ref bb) = bitbucket_slug {
                 let csv_dest = path.join(".minici").join("bitbucket_telemetry.csv");
-                match telemetry::pull_bitbucket_telemetry_csv(bb, &csv_dest) {
-                    Ok(n) => {
-                        if let Ok(snap) = telemetry::parse_universal_billing_csv(&csv_dest, Some(bb)) {
-                            let _ = snap.save_lockfile(&path);
-                        }
-                        println!("✅ Pulled {} Bitbucket Pipelines steps -> {}", n, csv_dest.display());
+                let result = telemetry::pull_bitbucket_telemetry_csv(bb, &csv_dest);
+                if result.is_ok() {
+                    if let Ok(snap) = telemetry::parse_universal_billing_csv(&csv_dest, Some(bb)) {
+                        let _ = snap.save_lockfile(&path);
                     }
-                    Err(e) => println!("✓ minici sync --bitbucket offline fallback: {}", e),
                 }
+                println!(
+                    "{}",
+                    render_vendor_sync_result(
+                        &format,
+                        "bitbucket",
+                        "--bitbucket",
+                        bb,
+                        &csv_dest,
+                        "Bitbucket Pipelines steps",
+                        result
+                    )
+                );
             } else if let Some(ref cc) = circleci_slug {
                 let csv_dest = path.join(".minici").join("circleci_telemetry.csv");
                 let win_str = window_days.to_string();
-                match telemetry::pull_circleci_telemetry_csv(cc, &win_str, &csv_dest) {
-                    Ok(n) => {
-                        if let Ok(snap) = telemetry::parse_universal_billing_csv(&csv_dest, Some(cc)) {
-                            let _ = snap.save_lockfile(&path);
-                        }
-                        println!("✅ Pulled {} CircleCI v2 workflow insights -> {}", n, csv_dest.display());
+                let result = telemetry::pull_circleci_telemetry_csv(cc, &win_str, &csv_dest);
+                if result.is_ok() {
+                    if let Ok(snap) = telemetry::parse_universal_billing_csv(&csv_dest, Some(cc)) {
+                        let _ = snap.save_lockfile(&path);
                     }
-                    Err(e) => println!("✓ minici sync --circleci offline fallback: {}", e),
                 }
+                println!(
+                    "{}",
+                    render_vendor_sync_result(
+                        &format,
+                        "circleci",
+                        "--circleci",
+                        cc,
+                        &csv_dest,
+                        "CircleCI v2 workflow insights",
+                        result
+                    )
+                );
             } else if let Some(ref csv_file) = billing_csv {
-                match telemetry::parse_universal_billing_csv(csv_file, repo_slug.as_deref()) {
+                let csv_slug = repo_slug
+                    .clone()
+                    .or_else(|| infer_github_slug_from_dir(&repo_save_dir));
+                match telemetry::parse_universal_billing_csv(csv_file, csv_slug.as_deref()) {
                     Ok(raw_snap) => {
-                        let snap = raw_snap.merge_invoice_onto_existing(&path);
-                        let lock_res = snap.save_lockfile(&path);
+                        let snap = raw_snap.merge_invoice_onto_existing(&repo_save_dir);
+                        let lock_res = snap.save_lockfile(&repo_save_dir);
                         if format == "json" {
                             println!("{}", snap.to_json());
                         } else {
@@ -3473,7 +3797,12 @@ fn main() {
                 let slug = repo_slug
                     .or_else(|| infer_github_slug_from_dir(&path))
                     .unwrap_or_else(|| path.display().to_string());
-                match telemetry::sync_github_live_telemetry_window(&slug, Some(&path), max_runs, window_days) {
+                match telemetry::sync_github_live_telemetry_window(
+                    &slug,
+                    Some(&repo_save_dir),
+                    max_runs,
+                    window_days,
+                ) {
                     Ok(snap) => {
                         if format == "json" {
                             println!("{}", snap.to_json());
@@ -3484,7 +3813,7 @@ fn main() {
                                 snap.observed_monthly_runs.unwrap_or(0.0),
                                 snap.job_durations_mins.len(),
                                 snap.etag_304_hits,
-                                path.display()
+                                repo_save_dir.display()
                             );
                         }
                     }
@@ -3570,6 +3899,28 @@ fn main() {
                 }
                 i += 1;
             }
+            if !path.exists() {
+                let raw_target = path.to_string_lossy().into_owned();
+                if is_remote_repo_spec(&raw_target) {
+                    if apply || out_file.is_some() {
+                        eprintln!(
+                            "MiniCI: Remote repositories are preview-only for `{}`; clone the repository locally before applying or writing patches.",
+                            sub
+                        );
+                        std::process::exit(2);
+                    }
+                    let (resolved, _cleanup, _label) =
+                        resolve_target_to_dir_ext(&raw_target, false, false);
+                    if !resolved.is_dir() {
+                        eprintln!(
+                            "MiniCI: Could not resolve remote repository `{}` to workflow files.",
+                            raw_target
+                        );
+                        std::process::exit(2);
+                    }
+                    path = resolved;
+                }
+            }
             let plan = optimizer::run_surgical_optimizer_with_opts(
                 &path,
                 sub,
@@ -3587,6 +3938,7 @@ fn main() {
             let out = match format.as_str() {
                 "json" => plan.to_json(),
                 "markdown" | "md" => plan.render_pr_suggestions_markdown(),
+                "slack" => plan.render_slack_mrkdwn(),
                 _ => plan.render_table(),
             };
             println!("{}", out);
@@ -3600,6 +3952,13 @@ fn main() {
             let mut i = 0;
             while i < rest.len() {
                 match rest[i].as_str() {
+                    "ask" if i == 0 => {}
+                    "--ask" => {
+                        if i + 1 < rest.len() && !rest[i + 1].starts_with('-') {
+                            q_words.push(rest[i + 1].clone());
+                            i += 1;
+                        }
+                    }
                     "--path" | "--repo" => {
                         if i + 1 < rest.len() {
                             path = PathBuf::from(&rest[i + 1]);
@@ -3647,6 +4006,7 @@ fn main() {
             let mut instance = "c7g.xlarge".to_string();
             let mut region = env::var("AWS_REGION").unwrap_or_else(|_| "us-east-1".to_string());
             let mut live = false;
+            let mut verbose = false;
             let mut format = "table".to_string();
             let mut i = 0;
             while i < rest.len() {
@@ -3658,6 +4018,7 @@ fn main() {
                         }
                     }
                     "--live" => live = true,
+                    "--verbose" | "--debug" | "-v" => verbose = true,
                     "--format" => {
                         if i + 1 < rest.len() {
                             format = rest[i + 1].clone();
@@ -3669,7 +4030,20 @@ fn main() {
                 }
                 i += 1;
             }
-            let quote = providers::resolve_cloud_instance_price(&instance, &region, live);
+            let quote =
+                providers::resolve_cloud_instance_price_with_debug(&instance, &region, live, verbose);
+            if verbose {
+                eprintln!(
+                    "[minici cloud-price] Final result: provider={}, instance={}, region={}, source={}.",
+                    quote.vendor, quote.instance_type, quote.region, quote.source
+                );
+            }
+            if live && !quote.source.starts_with("live_cloud_") {
+                eprintln!(
+                    "⚠️ MiniCI: Live Infracost pricing was unavailable; using {} rates. Configure INFRACOST_API_KEY or MINICI_CLOUD_PRICING_API_KEY, or install and authenticate the Infracost CLI. MiniCI will not install software automatically; local CLI credentials require cloud-iac consent.",
+                    quote.source
+                );
+            }
             if format == "json" {
                 println!(
                     "{{\"cloud\":\"{}\",\"instance_type\":\"{}\",\"region\":\"{}\",\"on_demand_hourly_usd\":{:.4},\"spot_hourly_usd\":{:.4},\"rate_per_min_usd\":{:.5},\"source\":\"{}\"}}",
@@ -3698,6 +4072,7 @@ fn main() {
         "telemetry" => {
             let mut gh_repo: Option<String> = None;
             let mut path = PathBuf::from(".");
+            let mut path_explicit = false;
             let mut gitlab_proj: Option<String> = None;
             let mut bitbucket_slug: Option<String> = None;
             let mut circleci_slug: Option<String> = None;
@@ -3717,6 +4092,7 @@ fn main() {
                     "--path" => {
                         if i + 1 < rest.len() {
                             path = PathBuf::from(&rest[i + 1]);
+                            path_explicit = true;
                             i += 1;
                         }
                     }
@@ -3761,10 +4137,26 @@ fn main() {
                 i += 1;
             }
             if let Some(slug) = gh_repo {
-                match telemetry::sync_github_live_telemetry_window(&slug, Some(&path), max_runs, window_days) {
+                let target_spec = if path_explicit {
+                    path.to_string_lossy().to_string()
+                } else {
+                    slug.clone()
+                };
+                let (save_dir, _, _) = if is_remote_repo_spec(&target_spec) {
+                    resolve_target_to_dir_ext(&target_spec, false, true)
+                } else {
+                    (path.clone(), None, target_spec)
+                };
+                match telemetry::sync_github_live_telemetry_window(
+                    &slug,
+                    Some(&save_dir),
+                    max_runs,
+                    window_days,
+                ) {
                     Ok(snap) => println!(
-                        "✅ Synced GitHub live telemetry for {} ({}d window, {} API calls, {} ETag 304 hits) -> .minici/telemetry.lock.json",
-                        snap.repo_slug, snap.window_days, snap.api_calls_used, snap.etag_304_hits
+                        "✅ Synced GitHub live telemetry for {} ({}d window, {} API calls, {} ETag 304 hits) -> {}/.minici/telemetry.lock.json",
+                        snap.repo_slug, snap.window_days, snap.api_calls_used, snap.etag_304_hits,
+                        save_dir.display()
                     ),
                     Err(e) => println!("✓ minici telemetry pull --repo offline fallback: {}", e),
                 }
@@ -3807,15 +4199,27 @@ fn main() {
                     let mut synced_live = providers::batch_sync_cloud_catalog_via_iac_cli();
                     if synced_live == 0 {
                         for cloud in catalog::INFRACOST_CLOUD_CATALOG {
-                            let r = providers::resolve_cloud_instance_price(cloud.instance_type, "us-east-1", true);
+                            let region = catalog::cloud_region_for_provider(cloud.provider);
+                            let r = providers::resolve_cloud_instance_price(
+                                cloud.instance_type,
+                                &region,
+                                true,
+                            );
                             if r.source == "live_cloud_graphql" || r.source == "live_cloud_iac" {
                                 synced_live += 1;
                             }
                         }
                     } else {
                         for cloud in catalog::INFRACOST_CLOUD_CATALOG {
-                            if providers::load_cached_cloud_price(cloud.instance_type, "us-east-1").is_none() {
-                                let _ = providers::resolve_cloud_instance_price(cloud.instance_type, "us-east-1", false);
+                            let region = catalog::cloud_region_for_provider(cloud.provider);
+                            if providers::load_cached_cloud_price(cloud.instance_type, &region)
+                                .is_none()
+                            {
+                                let _ = providers::resolve_cloud_instance_price(
+                                    cloud.instance_type,
+                                    &region,
+                                    false,
+                                );
                             }
                         }
                     }
@@ -4015,24 +4419,7 @@ fn main() {
                     }
                     k += 1;
                 }
-                if let Some(flt) = filter_opt {
-                    let items: Vec<String> = catalog::EMBEDDED_SKU_CATALOG
-                        .iter()
-                        .filter_map(|s| {
-                            let mut c = s.clone();
-                            catalog::apply_live_override(&mut c, s.sku_label);
-                            let js = c.to_json();
-                            if js.to_ascii_lowercase().contains(&flt) {
-                                Some(format!("  {}", js))
-                            } else {
-                                None
-                            }
-                        })
-                        .collect();
-                    println!("[\n{}\n]", items.join(",\n"));
-                } else {
-                    println!("{}", catalog::catalog_to_json());
-                }
+                println!("{}", catalog::catalog_to_json_filtered(filter_opt.as_deref()));
             }
         }
 
@@ -4219,10 +4606,11 @@ fn main() {
                 api_url = saved_u;
             }
             let Some(k) = active_key else {
+                let checkout_url = polar_checkout_url();
                 println!(
                     "MiniCI Local CLI, MCP & GitHub Action are 100% Free ($0) with no login required.\n\
                      To enable optional Cloud Sync (`minici share`, 30d/365d trend badges, Friday Slack digests):\n\
-                     1. Get a $1 Starter, $10 Pro, or Team Flex key at https://buy.polar.sh/polar_cl_SCcWdjeIJvtwoa3JKBo5ouVXBL0yBv40bzuZr36iPMm\n\
+                     1. Get a $1 Starter, $10 Pro, or Team Flex key at {checkout_url}\n\
                      2. Run: minici login <MINICI_KEY>"
                 );
                 return;
@@ -4300,10 +4688,11 @@ fn main() {
             let (saved_k, saved_u) = load_saved_cloud_credentials();
             let api_url = api_url_override.unwrap_or(saved_u);
             let Some(cloud_key) = key_override.or(saved_k) else {
+                let checkout_url = polar_checkout_url();
                 eprintln!(
                     "ℹ️ `minici share` uploads an unlisted cloud permalink (Starter $1/mo+).\n\
                      For $0 offline sharing, run: `minici breakdown --path {} --report report.html`\n\
-                     Or connect a key via: `minici login <MINICI_KEY>` (https://buy.polar.sh/polar_cl_SCcWdjeIJvtwoa3JKBo5ouVXBL0yBv40bzuZr36iPMm)",
+                     Or connect a key via: `minici login <MINICI_KEY>` ({checkout_url})",
                     path.display()
                 );
                 return;
@@ -4556,6 +4945,80 @@ mod tests {
     use std::fs;
 
     #[test]
+    fn sync_vendor_json_output_covers_success_and_offline_fallback() {
+        let output_csv = Path::new(".minici/vendor_telemetry.csv");
+        for (vendor, flag, label) in [
+            ("gitlab-ci", "--gitlab", "GitLab CI jobs"),
+            ("circleci", "--circleci", "CircleCI v2 workflow insights"),
+            ("bitbucket", "--bitbucket", "Bitbucket Pipelines steps"),
+        ] {
+            let success = render_vendor_sync_result(
+                "json",
+                vendor,
+                flag,
+                "org/repo",
+                output_csv,
+                label,
+                Ok(7),
+            );
+            assert_eq!(
+                extract_json_str(&success, "status").as_deref(),
+                Some("synced")
+            );
+            assert_eq!(
+                extract_json_str(&success, "vendor").as_deref(),
+                Some(vendor)
+            );
+            assert!(success.contains("\"records\":7"));
+            assert!(success.contains("\"output_csv\":\".minici/vendor_telemetry.csv\""));
+
+            assert_eq!(
+                render_vendor_sync_result(
+                    "table",
+                    vendor,
+                    flag,
+                    "org/repo",
+                    output_csv,
+                    label,
+                    Ok(7),
+                ),
+                format!("✅ Pulled 7 {label} -> .minici/vendor_telemetry.csv")
+            );
+
+            let offline = render_vendor_sync_result(
+                "json",
+                vendor,
+                flag,
+                "org/repo",
+                output_csv,
+                label,
+                Err("API unavailable".to_string()),
+            );
+            assert_eq!(
+                extract_json_str(&offline, "status").as_deref(),
+                Some("offline_fallback")
+            );
+            assert_eq!(
+                extract_json_str(&offline, "note").as_deref(),
+                Some("API unavailable")
+            );
+            assert!(!offline.contains("✓ minici sync"));
+            assert_eq!(
+                render_vendor_sync_result(
+                    "table",
+                    vendor,
+                    flag,
+                    "org/repo",
+                    output_csv,
+                    label,
+                    Err("API unavailable".to_string()),
+                ),
+                format!("✓ minici sync {flag} offline fallback: API unavailable")
+            );
+        }
+    }
+
+    #[test]
     fn test_matrix_combinatorics_and_free_vs_paid_tiers() {
         let tmp = std::env::temp_dir().join("minici_rust_unit_test");
         let wf_dir = tmp.join(".github").join("workflows");
@@ -4773,6 +5236,26 @@ jobs:
         let md_out = render_breakdown_markdown(&rep);
         assert!(md_out.contains("MiniCI"));
 
+        let diff = compute_diff(&rep, &rep);
+        let slack_outputs = [
+            render_slack_mrkdwn_breakdown(&rep),
+            render_slack_mrkdwn_diff(&diff),
+            render_slack_mrkdwn_anomalies(&rep),
+            optimizer::run_surgical_optimizer_with_opts(
+                &tmp,
+                "shrink",
+                "arm64",
+                false,
+                optimizer::MigrateOptions::default(),
+            )
+            .render_slack_mrkdwn(),
+        ];
+        for output in slack_outputs {
+            assert!(output.lines().count() < 12);
+            assert!(!output.contains("<details>"));
+            assert!(!output.contains('|'));
+        }
+
         let _ = fs::remove_dir_all(&tmp);
     }
 
@@ -4804,6 +5287,9 @@ jobs:
         .unwrap();
         assert!(list_resp.contains("\"name\":\"minici_breakdown\""));
         assert!(list_resp.contains("\"name\":\"minici_diff\""));
+        assert!(list_resp.contains("\"name\":\"minici_anomalies\""));
+        assert!(list_resp.contains("\"sync_first\""));
+        assert!(list_resp.contains("\"format\""));
 
         // 3. tools/call -> minici_breakdown
         let call_resp = handle_mcp_jsonrpc_line(
@@ -4835,6 +5321,7 @@ jobs:
             vec![
                 "breakdown",
                 "diff",
+                "anomalies",
                 "comment",
                 "permissions",
                 "sync",
@@ -4901,7 +5388,22 @@ jobs:
         assert_eq!(rep.total_expanded_matrix_jobs, 0);
         assert_eq!(rep.gross_monthly_compute_cost_usd, 0.0);
         let tbl = render_cli_compact_summary(&rep);
-        assert_eq!(tbl, "✓ minici: Skipped (0 CI workflow files found)");
+        assert!(tbl.contains("no_workflows_detected"));
+        assert!(rep.to_json().contains("\"diagnostics\":[\"no_workflows_detected\"]"));
+        assert!(rep
+            .to_compact_json()
+            .contains("\"diagnostics\":[\"no_workflows_detected\"]"));
+        assert!(render_breakdown_markdown(&rep).contains("no_workflows_detected"));
+        assert!(render_breakdown_html(&rep).contains("no_workflows_detected"));
+        assert!(render_slack_mrkdwn_breakdown(&rep).contains("no_workflows_detected"));
+        assert!(render_slack_mrkdwn_anomalies(&rep).contains("no_workflows_detected"));
+
+        let mcp = handle_mcp_jsonrpc_line(
+            r#"{"jsonrpc":"2.0","id":9,"method":"tools/call","params":{"name":"minici_anomalies"}}"#,
+            &empty_dir,
+        )
+        .unwrap();
+        assert!(mcp.contains("no_workflows_detected"));
 
         let _ = fs::remove_dir_all(&empty_dir);
     }
@@ -5377,8 +5879,8 @@ jobs:
         );
         assert_eq!(team_rep.free_tier_included_mins, 3000.0);
         // Bug #6: Larger runner `ubuntu-4-core` (5m) MUST NOT inflate `os_weighted_free_tier_mins_per_run`!
-        // Standard `macos-latest` 10m * 10x = 100.0 pool mins/run (NOT 105.0!).
-        assert_eq!(team_rep.cost_components.os_weighted_free_tier_mins_per_run, 100.0);
+        // Standard `macos-latest` 10m * 10.33x ($0.062/$0.006, official GitHub rates) = 103.3 pool mins/run (NOT 108.3!).
+        assert_eq!(team_rep.cost_components.os_weighted_free_tier_mins_per_run, 103.3);
         // Bug #5: Larger runner `ubuntu-4-core` is metered from second 1 even though 4,300 pool mins > 3,000
         let ent_rep = analyze_path(
             &dir,
@@ -5742,13 +6244,13 @@ jobs:
     }
 
     #[test]
-    fn test_receipt_maxim_applicability_and_first_party_branding_gate() {
-        let dir = std::env::temp_dir().join("minici_receipt_maxim_gate");
+    fn test_receipt_applicability_and_first_party_branding_gate() {
+        let dir = std::env::temp_dir().join("minici_receipt_applicability_gate");
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join(".github/workflows")).unwrap();
         fs::write(
             dir.join(".github/workflows/ci.yml"),
-            "name: Maxim\non: pull_request\njobs:\n  heavy:\n    runs-on: blacksmith-4vcpu-ubuntu-2404\n    est-minutes: 6.0\n    strategy:\n      matrix:\n        shard: [1, 2, 3, 4]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/upload-artifact@v4\n        with:\n          retention-days: 1\n  light:\n    runs-on: ubuntu-latest\n    est-minutes: 1.0\n    steps:\n      - run: echo ok\n",
+            "name: CI fixture\non: pull_request\njobs:\n  heavy:\n    runs-on: blacksmith-4vcpu-ubuntu-2404\n    est-minutes: 6.0\n    strategy:\n      matrix:\n        shard: [1, 2, 3, 4]\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/upload-artifact@v4\n        with:\n          retention-days: 1\n  light:\n    runs-on: ubuntu-latest\n    est-minutes: 1.0\n    steps:\n      - run: echo ok\n",
         )
         .unwrap();
         let rep = analyze_path(&dir, None);
@@ -6173,7 +6675,7 @@ jobs:
         assert!(gha_prev.contains("  lint:\n"));
         assert!(gha_prev.contains("  ios_test:\n    runs-on: macos-15-xlarge"));
 
-        // 4. H2 Receipt: Persisted Jev learned SKU (`~/.minici/learned_sku_registry.json`) wins even when
+        // 4. H2 Receipt: Persisted classifier learned SKU (`~/.minici/learned_sku_registry.json`) wins even when
         //    the custom label contains `"ubuntu"` (`acme-ubuntu-enterprise-pool` -> `ubuntu-16-core` $0.042/m)!
         let user_learned_path = catalog::learned_sku_user_path();
         let prev_user_learned = fs::read_to_string(&user_learned_path).ok();
@@ -6191,8 +6693,8 @@ jobs:
     }
 
     #[test]
-    fn test_pydantic_matrix_runs_on_and_maxim_blacksmith_preserve() {
-        let dir = std::env::temp_dir().join("minici_pydantic_maxim_guard");
+    fn test_pydantic_matrix_runs_on_and_blacksmith_preserve() {
+        let dir = std::env::temp_dir().join("minici_pydantic_blacksmith_guard");
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join(".github/workflows")).unwrap();
         let wf = r#"name: Matrix & Blacksmith Guard
@@ -6389,7 +6891,7 @@ jobs:
     #[test]
     fn test_v090_proxy_headers_csv_merge_live_weighting_and_4ide_hooks() {
         // 1. Proxy CONNECT + 301 Redirect final HTTP header parser (Bugs #1, #2, #6)
-        let proxied_404 = "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 301 \r\nlocation: https://api.github.com/organizations/Eazy-Ops/settings/billing/usage\r\n\r\nHTTP/2 404 \r\netag: \"abc123\"\r\nx-ratelimit-remaining: 4988\r\n\r\n{\"message\":\"Not Found\"}";
+        let proxied_404 = "HTTP/1.1 200 Connection established\r\n\r\nHTTP/2 301 \r\nlocation: https://api.github.com/organizations/example-org/settings/billing/usage\r\n\r\nHTTP/2 404 \r\netag: \"abc123\"\r\nx-ratelimit-remaining: 4988\r\n\r\n{\"message\":\"Not Found\"}";
         let (code, hdrs, body) = permissions::parse_final_curl_http_response(proxied_404);
         assert_eq!(code, 404);
         assert!(hdrs.contains("x-ratelimit-remaining: 4988"));
@@ -6829,7 +7331,8 @@ jobs:
             .expect("run generated rust-everywhere binary");
         assert!(run_out.status.success());
         let stdout_s = String::from_utf8_lossy(&run_out.stdout);
-        assert!(stdout_s.contains("Native Rust CI check passed"));
+        // The helper delegates to the original script; it must never print an unconditional pass banner.
+        assert!(!stdout_s.contains("Native Rust CI check passed"));
 
         // 4. Strict YAML 1.2 AST check (`Psych.parse_file` via ruby if installed)
         if let Ok(rb) = Command::new("ruby")
@@ -6848,7 +7351,7 @@ jobs:
             );
         }
 
-        // 5. Verify external `RUST_EVERYWHERE_BIN` CLI delegation path (`external-rust-everywhere-cli`)!
+        // 5. An external `RUST_EVERYWHERE_BIN` converter's output cannot be parity-verified, so it must NOT be used.
         let ext_dir = std::env::temp_dir().join("minici_v091_ext_re_bin_test");
         let _ = fs::remove_dir_all(&ext_dir);
         fs::create_dir_all(ext_dir.join(".github/workflows")).unwrap();
@@ -6881,10 +7384,12 @@ jobs:
             ext_receipt
                 .edits
                 .iter()
-                .any(|e| e.description.contains("external-rust-everywhere-cli")),
-            "Expected external-rust-everywhere-cli delegation, got: {:?}",
+                .all(|e| !e.description.contains("external-rust-everywhere-cli")),
+            "external converter output must not replace a CI step, got: {:?}",
             ext_receipt.edits
         );
+        let ext_main = fs::read_to_string(ext_dir.join(".minici/rust-everywhere/re_custom_gate/src/main.rs")).unwrap_or_default();
+        assert!(!ext_main.contains("external rust-everywhere ok"));
         let _ = fs::remove_dir_all(&ext_dir);
 
         // 6. Verify `codebuild-github-runner` 1-line `runs-on:` migration preserves GitHub Actions YAML!
