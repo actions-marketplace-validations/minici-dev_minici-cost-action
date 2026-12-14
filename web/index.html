@@ -189,15 +189,30 @@
     .card {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 10px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
+    .card:hover { border-color: rgba(255, 255, 255, 0.2); }
+    .card-active {
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: linear-gradient(180deg, var(--card) 0%, rgba(16, 185, 129, 0.03) 100%);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+    }
+    .card-active:hover { border-color: var(--emerald); transform: translateY(-2px); }
+    .card-roadmap {
+      opacity: 0.72; border: 1px dashed var(--border);
+      background: var(--card-alt);
+    }
+    .card-roadmap:hover { opacity: 0.9; }
     .card-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
     .card-title strong { font-size: 1.05rem; }
     .badge-status {
-      font-size: 0.7rem; font-family: var(--mono); padding: 2px 8px; border-radius: 99px;
-      background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 0.7rem; font-family: var(--mono); padding: 3px 8px; border-radius: 99px;
+      background: rgba(16, 185, 129, 0.18); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.4);
+      font-weight: 700; letter-spacing: 0.02em;
     }
     .badge-soon {
-      background: rgba(245, 158, 11, 0.15); color: var(--amber); border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.12); color: var(--amber); border-color: rgba(245, 158, 11, 0.3);
+      font-weight: 600;
     }
     .icon-box {
       display: inline-flex; align-items: center; justify-content: center;
@@ -315,138 +330,138 @@
     <!-- 2. AI CI TEAMMATE & WORKSPACE INTEGRATIONS -->
     <section class="section" id="teammate">
       <h2>Native AI Teammate &amp; Workspace Integrations</h2>
-      <p class="sub">Connect MiniCI to your developer stack in one click: AI IDE agents, PR comments, team channels, and issue tracking boards.</p>
+      <p class="sub">Connect MiniCI to your developer stack in one click. Production integrations are active now; upcoming enterprise connectors are in active preview.</p>
 
       <div class="grid-3">
-        <!-- 1. MCP Server & GitHub PR -->
-        <div class="card">
+        <!-- 1. MCP Server & GitHub PR (ACTIVE) -->
+        <div class="card card-active">
           <div>
             <div class="card-title">
               <span style="display:flex;align-items:center;gap:10px;">
-                <span class="icon-box">
+                <span class="icon-box" style="background:rgba(16,185,129,0.15);color:var(--emerald);border-color:rgba(16,185,129,0.3);">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
                 </span>
-                <strong>GitHub PR Bot &amp; MCP</strong>
+                <strong style="font-size:1.1rem;">GitHub PR Bot &amp; App</strong>
               </span>
-              <span class="badge-status">LIVE v1</span>
+              <span class="badge-status">LIVE &amp; READY</span>
             </div>
-            <p style="color:var(--muted);font-size:0.88rem;">
-              Auto-posts sticky PR cost deltas &amp; powers 8 stdio MCP tools for Claude Code, Cursor, and Antigravity.
+            <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
+              Auto-posts sticky PR cost deltas, flags matrix explosions, and provides 8 stdio JSON-RPC MCP tools for Claude Code, Cursor, and Antigravity.
             </p>
             <pre>minici mcp # JSON-RPC 2.0</pre>
           </div>
           <div style="margin-top:14px;">
-            <button class="btn btn-secondary" style="width:100%;text-align:center;" onclick="copyCmd('mcpSnippet', this)"><span id="mcpSnippet" style="display:none;">{"mcpServers":{"minici":{"command":"minici","args":["mcp"]}}}</span>⚡ Copy MCP Config</button>
+            <button class="btn" style="width:100%;text-align:center;" onclick="copyCmd('mcpSnippet', this)"><span id="mcpSnippet" style="display:none;">{"mcpServers":{"minici":{"command":"minici","args":["mcp"]}}}</span>⚡ Copy MCP Config (1-Click)</button>
           </div>
         </div>
 
-        <!-- 2. Linear Integration -->
-        <div class="card">
+        <!-- 2. Linear Integration (ACTIVE) -->
+        <div class="card card-active">
           <div>
             <div class="card-title">
               <span style="display:flex;align-items:center;gap:10px;">
-                <span class="icon-box">
+                <span class="icon-box" style="background:rgba(16,185,129,0.15);color:var(--emerald);border-color:rgba(16,185,129,0.3);">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3.52 4.095c-.375.337-.714.713-.997 1.134l8.32 8.32 8.32-8.32c-.283-.421-.622-.797-.997-1.134L12 10.334 3.52 4.095zm-1.85 2.85c-.21.492-.35 1.025-.403 1.584L9.123 16.38l1.414-1.414L3.25 7.684l-1.58-.739zm20.66 0l-1.58.74-7.287 7.282 1.414 1.414 7.856-7.851a6.837 6.837 0 00-.403-1.585zM12 18.006l-4.243-4.243-1.414 1.414 5.657 5.657 5.657-5.657-1.414-1.414L12 18.006z"/></svg>
                 </span>
-                <strong>Linear Cycles &amp; Issues</strong>
+                <strong style="font-size:1.1rem;">Linear Cycles &amp; Issues</strong>
               </span>
-              <span class="badge-status">AVAILABLE</span>
+              <span class="badge-status">LIVE &amp; READY</span>
             </div>
-            <p style="color:var(--muted);font-size:0.88rem;">
-              Sync sprint cycle milestones and associate CI compute velocity directly with Linear issues and initiatives.
+            <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
+              Sync sprint cycle milestones and associate CI compute velocity directly with Linear engineering issues and initiatives.
             </p>
-            <pre>minici sync --linear-api-key $KEY</pre>
+            <pre>minici notify --linear-token $KEY --linear-team ENG</pre>
           </div>
           <div style="margin-top:14px;">
-            <a href="https://linear.app/settings/api" target="_blank" rel="noopener" class="btn btn-secondary" style="width:100%;text-align:center;">🔗 Connect Linear</a>
+            <a href="https://linear.app/settings/api" target="_blank" rel="noopener" class="btn" style="width:100%;text-align:center;">🔗 Connect Linear</a>
           </div>
         </div>
 
-        <!-- 3. Slack Workspace Bot -->
-        <div class="card">
+        <!-- 3. Slack Workspace Bot (ACTIVE) -->
+        <div class="card card-active">
           <div>
             <div class="card-title">
               <span style="display:flex;align-items:center;gap:10px;">
-                <span class="icon-box">
+                <span class="icon-box" style="background:rgba(16,185,129,0.15);color:var(--emerald);border-color:rgba(16,185,129,0.3);">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></svg>
                 </span>
-                <strong>Slack Workspace Bot</strong>
+                <strong style="font-size:1.1rem;">Slack Workspace Bot</strong>
               </span>
-              <span class="badge-status">APP READY</span>
+              <span class="badge-status">LIVE &amp; READY</span>
             </div>
-            <p style="color:var(--muted);font-size:0.88rem;">
-              Block Kit interactive channel receipts, Friday digests, and 1.5&times; spend velocity anomaly alert webhooks.
+            <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
+              Block Kit interactive channel receipts, Friday team digests, and real-time 1.5&times; spend velocity anomaly alert webhooks.
             </p>
-            <pre>/minici breakdown owner/repo</pre>
+            <pre>minici notify --slack-hook $URL</pre>
           </div>
           <div style="margin-top:14px;">
-            <a href="https://api.slack.com/apps" target="_blank" rel="noopener" class="btn btn-secondary" style="width:100%;text-align:center;">💬 Connect Slack</a>
+            <a href="https://api.slack.com/apps" target="_blank" rel="noopener" class="btn" style="width:100%;text-align:center;">💬 Connect Slack</a>
           </div>
         </div>
 
-        <!-- 4. Mattermost Self-Hosted -->
-        <div class="card">
+        <!-- 4. Stdio MCP Agent Loop (ACTIVE) -->
+        <div class="card card-active">
+          <div>
+            <div class="card-title">
+              <span style="display:flex;align-items:center;gap:10px;">
+                <span class="icon-box" style="background:rgba(16,185,129,0.15);color:var(--emerald);border-color:rgba(16,185,129,0.3);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V17a1 1 0 0 1-2 0v-.07A7.003 7.003 0 0 1 5.07 11H5a1 1 0 0 1 0-2h.07A7.003 7.003 0 0 1 11 3.07V3a1 1 0 0 1 2 0v.07A7.003 7.003 0 0 1 18.93 9H19a1 1 0 0 1 0 2h-.07A7.003 7.003 0 0 1 13 16.93zM12 7a5 5 0 1 0 5 5 5 5 0 0 0-5-5z"/></svg>
+                </span>
+                <strong style="font-size:1.1rem;">8 Stdio MCP Agent Tools</strong>
+              </span>
+              <span class="badge-status">LIVE &amp; READY</span>
+            </div>
+            <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
+              Autonomous agent tool suite: <code>breakdown</code>, <code>shrink</code>, <code>accelerate</code>, <code>migrate</code>, <code>ask</code>, <code>diff</code>.
+            </p>
+            <pre>minici --help # 8 MCP Tools</pre>
+          </div>
+          <div style="margin-top:14px;">
+            <a href="#quickstart" class="btn" style="width:100%;text-align:center;">🤖 Explore Agent Tools</a>
+          </div>
+        </div>
+
+        <!-- 5. Mattermost Self-Hosted (ROADMAP / COMING NEXT) -->
+        <div class="card card-roadmap">
           <div>
             <div class="card-title">
               <span style="display:flex;align-items:center;gap:10px;">
                 <span class="icon-box">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0a12 12 0 1 0 12 12A12.013 12.013 0 0 0 12 0zm0 22a10 10 0 1 1 10-10 10.011 10.011 0 0 1-10 10zm-1-15h2v6h-2zm0 8h2v2h-2z"/></svg>
                 </span>
-                <strong>Mattermost Self-Hosted</strong>
+                <strong style="color:var(--muted);">Mattermost Self-Hosted</strong>
               </span>
-              <span class="badge-status">WEBHOOK</span>
+              <span class="badge-status badge-soon">COMING Q1</span>
             </div>
-            <p style="color:var(--muted);font-size:0.88rem;">
+            <p style="color:var(--muted);font-size:0.84rem;line-height:1.4;">
               Enterprise self-hosted webhook notifications for private air-gapped on-premise clusters and security teams.
             </p>
-            <pre>minici notify --mattermost-hook $URL</pre>
+            <pre style="opacity:0.8;">minici notify --mattermost-hook $URL</pre>
           </div>
           <div style="margin-top:14px;">
-            <a href="#quickstart" class="btn btn-secondary" style="width:100%;text-align:center;">🛡️ Connect Mattermost</a>
+            <a href="mailto:raza.aamir01@gmail.com?subject=Mattermost%20Integration%20Early%20Access" class="btn btn-secondary" style="width:100%;text-align:center;font-size:0.78rem;">🛡️ Join Mattermost Preview</a>
           </div>
         </div>
 
-        <!-- 5. Jira Software Cloud & Data Center -->
-        <div class="card">
+        <!-- 6. Jira Software Cloud & Data Center (ROADMAP / COMING NEXT) -->
+        <div class="card card-roadmap">
           <div>
             <div class="card-title">
               <span style="display:flex;align-items:center;gap:10px;">
                 <span class="icon-box">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M11.53 2c0 2.4-1.97 4.35-4.4 4.35H2.8V2h8.73zm0 5.65c0 2.4-1.97 4.35-4.4 4.35H2.8V7.65h8.73zm0 5.65c0 2.4-1.97 4.35-4.4 4.35H2.8v-4.35h8.73zM21.2 7.65c0-2.4-1.97-4.35-4.4-4.35h-4.33v4.35H21.2zm0 5.65c0-2.4-1.97-4.35-4.4-4.35h-4.33v4.35H21.2zm0 5.65c0-2.4-1.97-4.35-4.4-4.35h-4.33v4.35H21.2z"/></svg>
                 </span>
-                <strong>Jira Software &amp; Data Center</strong>
+                <strong style="color:var(--muted);">Jira Software &amp; Data Center</strong>
               </span>
-              <span class="badge-status badge-soon">NEXT</span>
+              <span class="badge-status badge-soon">COMING Q1</span>
             </div>
-            <p style="color:var(--muted);font-size:0.88rem;">
+            <p style="color:var(--muted);font-size:0.84rem;line-height:1.4;">
               Enforce PR budget policies on Jira sprint issues and track CI expenditure against Epic story points.
             </p>
-            <pre>minici sync --jira-project PROJ</pre>
+            <pre style="opacity:0.8;">minici sync --jira-project PROJ</pre>
           </div>
           <div style="margin-top:14px;">
-            <a href="mailto:raza.aamir01@gmail.com?subject=Jira%20Integration%20Early%20Access" class="btn btn-secondary" style="width:100%;text-align:center;">📋 Jira Early Access</a>
-          </div>
-        </div>
-
-        <!-- 6. Stdio MCP Agent Loop -->
-        <div class="card">
-          <div>
-            <div class="card-title">
-              <span style="display:flex;align-items:center;gap:10px;">
-                <span class="icon-box">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 14.93V17a1 1 0 0 1-2 0v-.07A7.003 7.003 0 0 1 5.07 11H5a1 1 0 0 1 0-2h.07A7.003 7.003 0 0 1 11 3.07V3a1 1 0 0 1 2 0v.07A7.003 7.003 0 0 1 18.93 9H19a1 1 0 0 1 0 2h-.07A7.003 7.003 0 0 1 13 16.93zM12 7a5 5 0 1 0 5 5 5 5 0 0 0-5-5z"/></svg>
-                </span>
-                <strong>8 Stdio MCP Agent Tools</strong>
-              </span>
-              <span class="badge-status">AGENTIC</span>
-            </div>
-            <p style="color:var(--muted);font-size:0.88rem;">
-              Autonomous agent tool suite: <code>breakdown</code>, <code>shrink</code>, <code>accelerate</code>, <code>migrate</code>, <code>ask</code>, <code>diff</code>.
-            </p>
-            <pre>minici --help # 8 MCP Tools</pre>
-          </div>
-          <div style="margin-top:14px;">
-            <a href="#demo" class="btn btn-secondary" style="width:100%;text-align:center;">🤖 Explore Agent Tools</a>
+            <a href="mailto:raza.aamir01@gmail.com?subject=Jira%20Integration%20Early%20Access" class="btn btn-secondary" style="width:100%;text-align:center;font-size:0.78rem;">📋 Join Jira Early Access</a>
           </div>
         </div>
       </div>
@@ -545,34 +560,6 @@
             <tr>
               <td><strong>AI Agent &amp; MCP Integration</strong></td>
               <td style="color:var(--emerald);"><strong>✓ 8 Stdio MCP Tools for agentic coding</strong></td>
-              <td>✗ None (Hardware only)</td>
-              <td>✗ CLI / CI only</td>
-            </tr>
-            <tr>
-              <td><strong>Cross-Platform IR Translation</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ Translates between 7 CI engines preserving YAML comments</strong></td>
-              <td>✗ Proprietary runner engine</td>
-              <td>✗ N/A</td>
-            </tr>
-            <tr>
-              <td><strong>Security &amp; Permissions</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ <code>Contents: None</code> (0 source egress)</strong></td>
-              <td>Requires full build execution permissions</td>
-              <td>Requires cloud credentials &amp; Terraform code</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-            <tr>
-              <td><strong>PR Cost &amp; Wait-Time Delta</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ Sticky GitHub PR Comment on every push</strong></td>
-              <td>✗ Post-run dashboard only</td>
-              <td>✓ Terraform plan delta</td>
-            </tr>
-            <tr>
-              <td><strong>AI Agent &amp; MCP Integration</strong></td>
-              <td style="color:var(--emerald);"><strong>✓ 8 Stdio MCP Tools (Claude, Cursor, Antigravity)</strong></td>
               <td>✗ None (Hardware only)</td>
               <td>✗ CLI / CI only</td>
             </tr>
