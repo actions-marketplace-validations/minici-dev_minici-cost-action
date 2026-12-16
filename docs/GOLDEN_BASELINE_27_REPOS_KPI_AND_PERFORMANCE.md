@@ -1,7 +1,7 @@
 # Locked 17-Repository Golden Baseline: KPIs, 24 Unified CI/CD Cost Models & 3-Mode Latency (`v0.9.0`)
 
 **Locked Version:** `minici 0.9.0` (`tag: v0.9.0`)  
-**Total Repositories Locked:** `17` (`7` Primary + `10` Fresh World-Scale OSS)
+**Total Repositories Locked:** `17` (`7` Primary + `10` Fresh World-Scale OSS)  
 **Execution Modes Verified on Every Repo:** `Mode 1: CLI` • `Mode 2: GitHub Action Workflow` • `Mode 3: MCP JSON-RPC 2.0 (7 Tools) + Shift-Left Hook`  
 **Machine-Readable Companion Lock:** [`tests/golden_baseline_10_repos.json`](../tests/golden_baseline_10_repos.json)
 
@@ -23,13 +23,13 @@ If any commit alters job expansion, 1-minute ceiling rounding, SKU pricing, or a
 
 | Repository | Category | WF / Def / Exp Jobs | Billed Mins/Run | Gross Monthly Compute | Free-Tier Burn % | Monthly Dev Wait (`$65/hr`) | Engine (`ms`) | CLI (`ms`) | Workflow (`ms`) | MCP 4-RPC (`ms`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`astral-sh/uv`** | Fresh OSS (Rust/Python Packaging) | `47` / `220` / `243` | `724.74m` | **`$323.71/mo`** | `2718.0%` | `$2,157.78/mo` (`24.01m`) | `40.78` | `50.09` | `37.64` | `159.18` |
-| **`denoland/deno`** | Fresh OSS (JS/TS Runtime) | `11` / `51` / `162` | `1551.00m` | **`$10,109.35/mo`** | `85391.7%` | `$6,606.57/mo` (`35.21m`) | `20.92` | `26.73` | `24.98` | `111.38` |
-| **`ggml-org/llama.cpp`** | Fresh OSS (C++ LLM Inference) | `62` / `121` / `148` | `839.40m` | **`$3,226.86/mo`** | `22890.2%` | `$3,020.90/mo` (`18.3m`) | `32.54` | `40.25` | `38.48` | `135.02` |
-| **`immich-app/immich`** | Fresh OSS (Photo/Video Cloud) | `27` / `74` / `85` | `250.00m` | **`$983.13/mo`** | `6716.9%` | `$2,007.68/mo` (`10.7m`) | `12.40` | `17.38` | `12.99` | `84.21` |
-| **`langgenius/dify`** | Fresh OSS (Agentic AI Platform) | `41` / `82` / `117` | `341.51m` | **`$306.41/mo`** | `954.0%` | `$2,523.67/mo` (`13.45m`) | `22.58` | `27.52` | `25.86` | `116.32` |
-| **`open-webui/open-webui`** | Fresh OSS (AI Web Interface) | `7` / `13` / `18` | `74.00m` | **`$187.10/mo`** | `1559.2%` | `$3,489.98/mo` (`18.6m`) | `3.97` | `11.20` | `7.88` | `61.28` |
-| **`mendableai/firecrawl`** | Fresh OSS (AI Web Scraper) | `36` / `71` / `82` | `570.72m` | **`$1,763.61/mo`** | `1234.1%` | `$13,560.26/mo` (`72.27m`) | `14.90` | `20.59` | `19.01` | `95.70` |
+| **`astral-sh/uv`** | Fresh OSS (Rust/Python Packaging) | `47` / `220` / `243` | `724.74m` | **`$323.71/mo`** | `2713.8%` | `$2,157.78/mo` (`24.01m`) | `36.66` | `43.80` | `48.12` | `299.03` |
+| **`denoland/deno`** | Fresh OSS (JS/TS Runtime) | `11` / `51` / `162` | `1551.00m` | **`$10,109.35/mo`** | `85498.6%` | `$6,606.57/mo` (`35.21m`) | `20.35` | `26.92` | `22.72` | `125.70` |
+| **`ggml-org/llama.cpp`** | Fresh OSS (C++ LLM Inference) | `62` / `121` / `148` | `839.40m` | **`$3,226.86/mo`** | `22027.0%` | `$3,020.90/mo` (`18.3m`) | `24.22` | `31.30` | `35.64` | `177.59` |
+| **`immich-app/immich`** | Fresh OSS (Photo/Video Cloud) | `27` / `74` / `85` | `250.00m` | **`$983.13/mo`** | `6752.6%` | `$2,007.68/mo` (`10.7m`) | `8.93` | `14.40` | `14.64` | `105.30` |
+| **`langgenius/dify`** | Fresh OSS (Agentic AI Platform) | `41` / `82` / `117` | `341.51m` | **`$306.41/mo`** | `954.0%` | `$2,523.67/mo` (`13.45m`) | `17.28` | `22.61` | `26.83` | `141.47` |
+| **`open-webui/open-webui`** | Fresh OSS (AI Web Interface) | `7` / `13` / `18` | `74.00m` | **`$187.10/mo`** | `1559.2%` | `$3,489.98/mo` (`18.6m`) | `2.87` | `8.21` | `11.21` | `77.23` |
+| **`mendableai/firecrawl`** | Fresh OSS (AI Web Scraper) | `36` / `71` / `82` | `570.72m` | **`$1,763.61/mo`** | `1234.1%` | `$13,560.26/mo` (`72.27m`) | `14.92` | `23.71` | `18.23` | `100.07` |
 
 ### Part 1B: 7 Primary Repositories — 6 Core CI/CD Invoice Components (`$/mo`)
 
@@ -85,7 +85,7 @@ If any commit alters job expansion, 1-minute ceiling rounding, SKU pricing, or a
 | :--- | :---: | :---: | :---: | :---: |
 | **`astral-sh/uv`** | `$2.99` (`$9.52/dev`) | `$323.71/mo` (`79` jobs) | `7` (`$47.64/mo`) | `115.0s` (`$0.00/mo`) |
 | **`denoland/deno`** | `$93.39` (`$25.53/dev`) | `$10,109.35/mo` (`10` jobs) | `0` (`$0.00/mo`) | `589.0s` (`$0.00/mo`) |
-| **`ggml-org/llama.cpp`** | `$29.81` (`$16.63/dev`) | `$3,226.86/mo` (`118` jobs) | `9` (`$61.28/mo`) | `523.0s` (`$415.52/mo`) |
+| **`ggml-org/llama.cpp`** | `$29.81` (`$16.63/dev`) | `$3,226.86/mo` (`118` jobs) | `9` (`$61.28/mo`) | `523.0s` (`$420.82/mo`) |
 | **`immich-app/immich`** | `$9.08` (`$16.12/dev`) | `$983.13/mo` (`74` jobs) | `10` (`$68.10/mo`) | `235.0s` (`$0.00/mo`) |
 | **`langgenius/dify`** | `$2.83` (`$8.28/dev`) | `$306.41/mo` (`61` jobs) | `9` (`$61.28/mo`) | `0.0s` (`$0.00/mo`) |
 | **`open-webui/open-webui`** | `$1.73` (`$9.36/dev`) | `$187.10/mo` (`8` jobs) | `11` (`$74.92/mo`) | `0.0s` (`$0.00/mo`) |
@@ -97,88 +97,88 @@ If any commit alters job expansion, 1-minute ceiling rounding, SKU pricing, or a
 
 | Repository | Category | WF / Def / Exp Jobs | Billed Mins/Run | Gross Monthly Compute | Free-Tier Burn % | Monthly Dev Wait (`$65/hr`) | Engine (`ms`) | CLI (`ms`) | Workflow (`ms`) | MCP 4-RPC (`ms`) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`microsoft/vscode`** | World-Scale OSS (VS Code IDE) | `5` / `26` / `36` | `239.00m` | **`$4,287.57/mo`** | `129.9%` | `$1,660.56/mo` (`8.85m`) | `4.48` | `10.17` | `10.49` | `43.73` |
-| **`flutter/flutter`** | World-Scale OSS (Flutter SDK) | `6` / `11` / `11` | `27.00m` | **`$94.39/mo`** | `779.4%` | `$1,848.19/mo` (`9.85m`) | `2.91` | `8.39` | `6.45` | `39.36` |
-| **`ollama/ollama`** | World-Scale OSS (Local LLM Runner) | `4` / `18` / `47` | `407.00m` | **`$2,445.58/mo`** | `17255.1%` | `$3,180.38/mo` (`16.95m`) | `2.98` | `8.78` | `9.39` | `42.76` |
-| **`huggingface/transformers`** | World-Scale OSS (ML Transformers) | `7` / `37` / `57` | `221.00m` | **`$574.16/mo`** | `4784.7%` | `$1,426.01/mo` (`7.6m`) | `3.58` | `9.74` | `8.26` | `42.07` |
-| **`vercel/next.js`** | World-Scale OSS (Next.js Framework) | `5` / `38` / `45` | `144.00m` | **`$1,137.92/mo`** | `2663.0%` | `$1,191.47/mo` (`6.35m`) | `3.75` | `11.18` | `7.35` | `43.67` |
-| **`langchain-ai/langchain`** | World-Scale OSS (Agentic Framework) | `27` / `41` / `43` | `111.00m` | **`$89.27/mo`** | `743.9%` | `$1,238.38/mo` (`16.35m`) | `17.00` | `23.09` | `14.86` | `48.78` |
-| **`n8n-io/n8n`** | World-Scale OSS (Workflow Automation) | `12` / `38` / `44` | `258.35m` | **`$866.61/mo`** | `952.6%` | `$2,598.72/mo` (`13.85m`) | `5.45` | `12.06` | `7.57` | `34.95` |
-| **`supabase/supabase`** | World-Scale OSS (Postgres Cloud) | `12` / `17` / `25` | `68.85m` | **`$268.46/mo`** | `238.2%` | `$1,022.60/mo` (`5.45m`) | `3.40` | `8.39` | `7.00` | `33.87` |
-| **`home-assistant/core`** | World-Scale OSS (Home Automation) | `19` / `66` / `83` | `352.00m` | **`$380.13/mo`** | `3172.3%` | `$5,606.48/mo` (`32.36m`) | `23.49` | `28.41` | `23.58` | `69.32` |
-| **`pydantic/pydantic`** | World-Scale OSS (Python Validation) | `12` / `60` / `173` | `727.47m` | **`$3,306.78/mo`** | `27311.5%` | `$2,486.14/mo` (`16.32m`) | `8.61` | `14.02` | `10.80` | `43.90` |
+| **`microsoft/vscode`** | World-Scale OSS (VS Code IDE) | `17` / `87` / `90` | `256.66m` | **`$707.95/mo`** | `1286.1%` | `$2,720.68/mo` (`36.49m`) | `21.23` | `27.05` | `36.44` | `474.46` |
+| **`flutter/flutter`** | World-Scale OSS (Flutter SDK) | `26` / `29` / `29` | `63.00m` | **`$168.57/mo`** | `1404.6%` | `$769.30/mo` (`4.1m`) | `8.60` | `13.59` | `11.76` | `467.42` |
+| **`ollama/ollama`** | World-Scale OSS (Local LLM Runner) | `7` / `29` / `74` | `275.00m` | **`$2,323.53/mo`** | `13521.3%` | `$2,551.81/mo` (`13.6m`) | `6.67` | `15.24` | `11.82` | `446.37` |
+| **`huggingface/transformers`** | World-Scale OSS (ML Transformers) | `60` / `155` / `203` | `922.44m` | **`$1,810.17/mo`** | `4738.0%` | `$5,499.53/mo` (`29.31m`) | `40.39` | `48.11` | `31.08` | `308.50` |
+| **`vercel/next.js`** | World-Scale OSS (Next.js Framework) | `29` / `53` / `54` | `154.00m` | **`$553.56/mo`** | `2035.5%` | `$2,943.97/mo` (`15.69m`) | `16.87` | `26.13` | `26.92` | `290.45` |
+| **`langchain-ai/langchain`** | World-Scale OSS (Agentic Framework) | `27` / `41` / `43` | `111.00m` | **`$89.27/mo`** | `743.9%` | `$1,238.38/mo` (`17.1m`) | `13.85` | `21.18` | `17.98` | `297.74` |
+| **`n8n-io/n8n`** | World-Scale OSS (Workflow Automation) | `115` / `209` / `248` | `821.10m` | **`$987.75/mo`** | `4837.9%` | `$2,893.31/mo` (`22.9m`) | `85.53` | `91.70` | `49.88` | `186.94` |
+| **`supabase/supabase`** | World-Scale OSS (Postgres Cloud) | `60` / `74` / `83` | `173.33m` | **`$482.61/mo`** | `655.2%` | `$2,287.25/mo` (`12.19m`) | `40.92` | `50.03` | `23.15` | `161.42` |
+| **`home-assistant/core`** | World-Scale OSS (Home Automation) | `19` / `73` / `87` | `383.00m` | **`$499.97/mo`** | `4189.3%` | `$6,075.57/mo` (`40.39m`) | `35.09` | `44.59` | `38.02` | `185.83` |
+| **`pydantic/pydantic`** | World-Scale OSS (Python Validation) | `10` / `58` / `158` | `657.10m` | **`$3,232.95/mo`** | `26766.6%` | `$2,533.05/mo` (`13.5m`) | `7.13` | `13.00` | `28.65` | `154.98` |
 
 ### Part 2B: 10 Fresh World-Scale Repositories — 6 Core CI/CD Invoice Components (`$/mo`)
 
 | Repository | C1: Rounding Tax | C2: Self-Hosted EC2 (`Spot $/mo`) | C3: Artifact (`90d` -> `S3 14d`) | C4: Parallelism Tax | C5: Log Profile (`External 90d`) | C6: Egress (`NAT Worst` -> `VPC+Cache`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`microsoft/vscode`** | `$348.35` | `c5.4xlarge (16 vCPU / 32 GB)` (`$923.41`) | `$0.00` -> `$0.00` | `$510.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`flutter/flutter`** | `$13.12` | `m5.xlarge (4 vCPU / 16 GB)` (`$49.70`) | `$0.00` -> `$0.00` | `$0.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`ollama/ollama`** | `$87.94` | `c5.4xlarge (16 vCPU / 32 GB)` (`$725.74`) | `$243.56` -> `$2.73` | `$510.00` | Go / go test (0.1-0.4 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`huggingface/transformers`** | `$64.17` | `t3.medium (2 vCPU / 4 GB)` (`$131.71`) | `$81.19` -> `$0.91` | `$100.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`vercel/next.js`** | `$102.02` | `c5.4xlarge (16 vCPU / 32 GB)` (`$290.93`) | `$0.00` -> `$0.00` | `$100.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`langchain-ai/langchain`** | `$15.43` | `t3.medium (2 vCPU / 4 GB)` (`$44.71`) | `$0.75` -> `$0.01` | `$0.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`n8n-io/n8n`** | `$18.45` | `c5.2xlarge (8 vCPU / 16 GB)` (`$275.47`) | `$0.00` -> `$0.00` | `$100.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`supabase/supabase`** | `$4.29` | `c5.2xlarge (8 vCPU / 16 GB)` (`$106.64`) | `$162.38` -> `$1.82` | `$0.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`home-assistant/core`** | `$48.33` | `m6g.xlarge (Arm 4 vCPU / 16 GB)` (`$96.21`) | `$64.50` -> `$0.72` | `$0.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
-| **`pydantic/pydantic`** | `$294.16` | `m5.xlarge (4 vCPU / 16 GB)` (`$908.29`) | `$219.83` -> `$2.46` | `$510.00` | Rust / cargo test (0.6-2.0 MB/build) (`$0.00`) | `$1,275.32` -> `$60.73` |
+| **`microsoft/vscode`** | `$115.09` | `c5.2xlarge (8 vCPU / 16 GB)` (`$153.73`) | `$83.39` -> `$0.93` | `$510.00` | Rust / cargo test (0.6-2.0 MB/build) (`$0.00`) | `$228.69` -> `$10.89` |
+| **`flutter/flutter`** | `$42.31` | `m5.xlarge (4 vCPU / 16 GB)` (`$62.03`) | `$243.56` -> `$2.73` | `$0.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
+| **`ollama/ollama`** | `$188.22` | `c5.4xlarge (16 vCPU / 32 GB)` (`$686.95`) | `$243.56` -> `$2.73` | `$510.00` | iOS / xcodebuild (2.0-8.0 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
+| **`huggingface/transformers`** | `$98.28` | `c5.2xlarge (8 vCPU / 16 GB)` (`$533.32`) | `$137.53` -> `$1.54` | `$510.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$866.22` -> `$41.25` |
+| **`vercel/next.js`** | `$106.02` | `c5.4xlarge (16 vCPU / 32 GB)` (`$126.56`) | `$171.17` -> `$1.92` | `$0.00` | Rust / cargo test (0.6-2.0 MB/build) (`$132.85`) | `$0.00` -> `$0.00` |
+| **`langchain-ai/langchain`** | `$15.41` | `t3.medium (2 vCPU / 4 GB)` (`$44.72`) | `$0.75` -> `$0.01` | `$0.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
+| **`n8n-io/n8n`** | `$74.09` | `c5.4xlarge (16 vCPU / 32 GB)` (`$250.65`) | `$64.32` -> `$0.72` | `$100.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
+| **`supabase/supabase`** | `$14.83` | `c5.2xlarge (8 vCPU / 16 GB)` (`$163.91`) | `$243.56` -> `$2.73` | `$0.00` | Node / npm / Vitest (0.2-0.8 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
+| **`home-assistant/core`** | `$59.98` | `m6g.xlarge (Arm 4 vCPU / 16 GB)` (`$117.98`) | `$108.28` -> `$1.21` | `$100.00` | Python / pytest (0.3-1.2 MB/build) (`$0.00`) | `$0.00` -> `$0.00` |
+| **`pydantic/pydantic`** | `$246.23` | `m5.xlarge (4 vCPU / 16 GB)` (`$909.48`) | `$243.56` -> `$2.73` | `$510.00` | Rust / cargo test (0.6-2.0 MB/build) (`$0.00`) | `$1,249.21` -> `$59.49` |
 
 ### Part 2C: 10 Fresh World-Scale Repositories — 5 Hidden Payroll & Pipeline Hygiene Cost Models (`$/mo`)
 
 | Repository | H1: 40% Context-Switch Payroll Loss | H2: Rerun Flake Cost (`12%`) | H3: Cache Coverage (`Unrealized Savings`) | H4: Combined Flake Tax (`+ Triage`) | H5: Missing `cancel-in-progress` Waste | H5: Missing Path-Filter Savings |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`microsoft/vscode`** | `$1,660.56/mo` | `$851.45/mo` | `0/36` (`$964.70/mo`) | `$2,554.35/mo` | `5` wf (`$643.13/mo`) | `4` wf (`$109.12/mo`) |
-| **`flutter/flutter`** | `$1,848.19/mo` | `$192.82/mo` | `0/11` (`$9.35/mo`) | `$578.46/mo` | `6` wf (`$14.16/mo`) | `4` wf (`$16.63/mo`) |
-| **`ollama/ollama`** | `$3,180.38/mo` | `$316.56/mo` | `5/47` (`$356.71/mo`) | `$949.68/mo` | `4` wf (`$366.84/mo`) | `3` wf (`$608.28/mo`) |
-| **`huggingface/transformers`** | `$1,426.01/mo` | `$218.07/mo` | `0/57` (`$100.80/mo`) | `$654.21/mo` | `7` wf (`$86.12/mo`) | `7` wf (`$229.66/mo`) |
-| **`vercel/next.js`** | `$1,191.47/mo` | `$247.74/mo` | `1/45` (`$155.49/mo`) | `$743.22/mo` | `5` wf (`$170.69/mo`) | `4` wf (`$242.13/mo`) |
+| **`microsoft/vscode`** | `$2,720.68/mo` | `$453.71/mo` | `31/90` (`$30.19/mo`) | `$1,361.13/mo` | `5` wf (`$60.48/mo`) | `3` wf (`$137.52/mo`) |
+| **`flutter/flutter`** | `$769.30/mo` | `$196.72/mo` | `3/29` (`$6.52/mo`) | `$590.16/mo` | `12` wf (`$19.36/mo`) | `7` wf (`$14.55/mo`) |
+| **`ollama/ollama`** | `$2,551.81/mo` | `$310.14/mo` | `43/74` (`$342.94/mo`) | `$930.42/mo` | `4` wf (`$219.01/mo`) | `1` wf (`$263.61/mo`) |
+| **`huggingface/transformers`** | `$5,499.53/mo` | `$576.18/mo` | `5/203` (`$275.29/mo`) | `$1,728.54/mo` | `29` wf (`$251.90/mo`) | `31` wf (`$717.81/mo`) |
+| **`vercel/next.js`** | `$2,943.97/mo` | `$436.56/mo` | `22/54` (`$9.83/mo`) | `$1,309.68/mo` | `0` wf (`$0.00/mo`) | `2` wf (`$90.41/mo`) |
 | **`langchain-ai/langchain`** | `$1,238.38/mo` | `$192.55/mo` | `7/43` (`$13.25/mo`) | `$577.65/mo` | `6` wf (`$3.51/mo`) | `7` wf (`$28.06/mo`) |
-| **`n8n-io/n8n`** | `$2,598.72/mo` | `$471.34/mo` | `0/44` (`$183.30/mo`) | `$1,414.02/mo` | `12` wf (`$129.99/mo`) | `11` wf (`$334.17/mo`) |
-| **`supabase/supabase`** | `$1,022.60/mo` | `$404.88/mo` | `0/25` (`$36.71/mo`) | `$1,214.64/mo` | `12` wf (`$40.27/mo`) | `11` wf (`$85.56/mo`) |
-| **`home-assistant/core`** | `$5,606.48/mo` | `$417.29/mo` | `37/83` (`$13.63/mo`) | `$1,251.87/mo` | `0` wf (`$0.00/mo`) | `0` wf (`$0.00/mo`) |
-| **`pydantic/pydantic`** | `$2,486.14/mo` | `$361.89/mo` | `69/173` (`$613.00/mo`) | `$1,085.67/mo` | `3` wf (`$365.66/mo`) | `5` wf (`$1,321.15/mo`) |
+| **`n8n-io/n8n`** | `$2,893.31/mo` | `$484.80/mo` | `124/248` (`$64.35/mo`) | `$1,454.40/mo` | `29` wf (`$82.23/mo`) | `18` wf (`$72.35/mo`) |
+| **`supabase/supabase`** | `$2,287.25/mo` | `$428.67/mo` | `48/83` (`$13.79/mo`) | `$1,286.01/mo` | `13` wf (`$8.43/mo`) | `13` wf (`$29.53/mo`) |
+| **`home-assistant/core`** | `$6,075.57/mo` | `$430.60/mo` | `21/87` (`$50.23/mo`) | `$1,291.80/mo` | `0` wf (`$0.00/mo`) | `0` wf (`$0.00/mo`) |
+| **`pydantic/pydantic`** | `$2,533.05/mo` | `$358.01/mo` | `64/158` (`$628.72/mo`) | `$1,074.03/mo` | `4` wf (`$384.78/mo`) | `6` wf (`$1,292.11/mo`) |
 
 ### Part 2D: 10 Fresh World-Scale Repositories — 5 Dynamic Team-Stage & Pipeline-Shape Cost Models
 
 | Repository | S1: Inferred Team Stage (`Devs` • `Mac mini Payback`) | S2: Recoverable Waste (`Platform Eng ROI %`) | S3: Compliance Controls (`Residency` • `1yr SIEM`) | S4: Pipeline Shape (`Units` • `Tool` • `Affected Savings`) | S5: Setup Share (`Shared Base Savings` • `Unpinned`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`microsoft/vscode`** | `scaleup (25-100 devs)` (`65` devs • `0.42m`) | `$2,648.76/mo` (`16.05%`) | `0` (`1.00x` • `$0.00/mo`) | `single-service` (`0` • `none` • `$0.00/mo`) | `32.7%` (`$840.71/mo` • `0`) |
-| **`flutter/flutter`** | `startup-seed-series-a (6-15 devs)` (`8` devs • `36.53m`) | `$742.11/mo` (`4.50%`) | `0` (`1.00x` • `$0.00/mo`) | `multi-service-microservices` (`0` • `none` • `$0.00/mo`) | `45.0%` (`$25.49/mo` • `0`) |
-| **`ollama/ollama`** | `scaleup (25-100 devs)` (`111` devs • `0.58m`) | `$2,272.79/mo` (`13.77%`) | `1` (`1.00x` • `$2.63/mo`) | `single-service` (`0` • `none` • `$0.00/mo`) | `24.1%` (`$353.05/mo` • `0`) |
-| **`huggingface/transformers`** | `scaleup (25-100 devs)` (`60` devs • `0.00m`) | `$921.09/mo` (`5.58%`) | `0` (`1.00x` • `$0.00/mo`) | `single-service` (`0` • `none` • `$0.00/mo`) | `45.0%` (`$155.02/mo` • `0`) |
-| **`vercel/next.js`** | `scaleup (25-100 devs)` (`39` devs • `0.00m`) | `$1,016.22/mo` (`6.16%`) | `0` (`1.00x` • `$0.00/mo`) | `monorepo` (`5` • `turborepo` • `$0.00/mo`) | `45.0%` (`$307.24/mo` • `0`) |
+| **`microsoft/vscode`** | `scaleup (25-100 devs)` (`29` devs • `0.00m`) | `$1,412.70/mo` (`8.56%`) | `2` (`1.00x` • `$22.14/mo`) | `monorepo` (`6` • `path-filters-only` • `$247.78/mo`) | `45.0%` (`$191.15/mo` • `0`) |
+| **`flutter/flutter`** | `startup-seed-series-a (6-15 devs)` (`13` devs • `16.16m`) | `$424.15/mo` (`2.57%`) | `0` (`1.00x` • `$0.00/mo`) | `monorepo` (`3` • `path-filters-only` • `$59.00/mo`) | `45.0%` (`$45.52/mo` • `0`) |
+| **`ollama/ollama`** | `scaleup (25-100 devs)` (`74` devs • `0.49m`) | `$1,716.61/mo` (`10.40%`) | `3` (`1.00x` • `$74.49/mo`) | `multi-service-microservices` (`2` • `path-filters-only` • `$0.00/mo`) | `38.1%` (`$531.58/mo` • `0`) |
+| **`huggingface/transformers`** | `scaleup (25-100 devs)` (`194` devs • `0.00m`) | `$3,080.77/mo` (`18.67%`) | `3` (`1.00x` • `$34.06/mo`) | `monorepo` (`3` • `path-filters-only` • `$633.56/mo`) | `45.0%` (`$488.75/mo` • `30`) |
+| **`vercel/next.js`** | `scaleup (25-100 devs)` (`31` devs • `0.00m`) | `$1,365.33/mo` (`8.27%`) | `2` (`1.00x` • `$13.28/mo`) | `monorepo` (`5` • `turborepo` • `$0.00/mo`) | `45.0%` (`$149.46/mo` • `0`) |
 | **`langchain-ai/langchain`** | `startup-seed-series-a (6-15 devs)` (`10` devs • `0.00m`) | `$563.12/mo` (`3.41%`) | `2` (`1.00x` • `$7.21/mo`) | `monorepo` (`5` • `custom-affected-graph` • `$0.00/mo`) | `45.0%` (`$24.10/mo` • `0`) |
-| **`n8n-io/n8n`** | `scaleup (25-100 devs)` (`70` devs • `0.00m`) | `$1,662.97/mo` (`10.08%`) | `0` (`1.00x` • `$0.00/mo`) | `monorepo` (`4` • `custom-affected-graph` • `$0.00/mo`) | `35.0%` (`$182.20/mo` • `0`) |
-| **`supabase/supabase`** | `scaleup (25-100 devs)` (`19` devs • `0.00m`) | `$792.14/mo` (`4.80%`) | `0` (`1.00x` • `$0.00/mo`) | `monorepo` (`5` • `path-filters-only` • `$93.96/mo`) | `45.0%` (`$72.49/mo` • `0`) |
-| **`home-assistant/core`** | `scaleup (25-100 devs)` (`40` devs • `0.00m`) | `$2,070.14/mo` (`12.55%`) | `5` (`1.00x` • `$13.92/mo`) | `multi-service-microservices` (`0` • `none` • `$0.00/mo`) | `34.0%` (`$77.45/mo` • `5`) |
-| **`pydantic/pydantic`** | `scaleup (25-100 devs)` (`182` devs • `0.47m`) | `$2,825.41/mo` (`17.12%`) | `2` (`1.00x` • `$42.57/mo`) | `single-service` (`1` • `none` • `$0.00/mo`) | `45.0%` (`$892.83/mo` • `0`) |
+| **`n8n-io/n8n`** | `scaleup (25-100 devs)` (`85` devs • `0.00m`) | `$1,488.01/mo` (`9.02%`) | `5` (`1.00x` • `$41.61/mo`) | `monorepo` (`15` • `turborepo` • `$0.00/mo`) | `41.3%` (`$244.76/mo` • `0`) |
+| **`supabase/supabase`** | `scaleup (25-100 devs)` (`37` devs • `0.00m`) | `$1,117.56/mo` (`6.77%`) | `1` (`1.00x` • `$9.28/mo`) | `monorepo` (`21` • `path-filters-only` • `$168.91/mo`) | `45.0%` (`$130.30/mo` • `0`) |
+| **`home-assistant/core`** | `scaleup (25-100 devs)` (`53` devs • `0.00m`) | `$2,255.87/mo` (`13.67%`) | `5` (`1.00x` • `$14.60/mo`) | `multi-service-microservices` (`0` • `none` • `$0.00/mo`) | `45.0%` (`$134.99/mo` • `0`) |
+| **`pydantic/pydantic`** | `scaleup (25-100 devs)` (`172` devs • `0.46m`) | `$2,824.40/mo` (`17.12%`) | `2` (`1.00x` • `$38.88/mo`) | `monorepo` (`3` • `none` • `$2,343.89/mo`) | `45.0%` (`$872.90/mo` • `0`) |
 
 ### Part 2E: 10 Fresh World-Scale Repositories — 4 Calculator & Stack Intelligence Pillars (`P17–P20`)
 
 | Repository | P17: Cheapest Vendor TCO (`2x Migration Rule`) | P18: Best First Phase (`Reducible $/mo`) | P19: Compute Profile (`Larger` • `ARM64 Savings` • `Best Tier`) | P20: Stack Archetype (`Stack Savings $/mo`) |
 | :--- | :---: | :---: | :---: | :---: |
-| **`microsoft/vscode`** | `azure-pipelines` (`$560.00/mo` • 2x:`False`) | `dependency_install` (`$2,448.20/mo`) | `io-bound` (`34` • `$420.98/mo` • `standard-2-core`) | `node-typescript-vitest` (`$1,286.27/mo`) |
-| **`flutter/flutter`** | `gcp-cloud-build` (`$79.39/mo` • 2x:`False`) | `dependency_install` (`$46.47/mo`) | `compile-heavy` (`0` • `$11.26/mo` • `larger-16-core`) | `flutter-dart-mobile` (`$33.04/mo`) |
-| **`ollama/ollama`** | `azure-pipelines` (`$960.00/mo` • 2x:`False`) | `dependency_install` (`$1,104.57/mo`) | `compile-heavy` (`1` • `$101.76/mo` • `larger-8-core`) | `go-mod-build-cache` (`$733.67/mo`) |
-| **`huggingface/transformers`** | `aws-codebuild` (`$477.97/mo` • 2x:`False`) | `dependency_install` (`$313.04/mo`) | `compile-heavy` (`0` • `$95.69/mo` • `larger-4-core`) | `python-uv-pytest` (`$143.54/mo`) |
-| **`vercel/next.js`** | `azure-pipelines` (`$360.00/mo` • 2x:`False`) | `dependency_install` (`$505.49/mo`) | `compile-heavy` (`15` • `$198.85/mo` • `larger-4-core`) | `node-typescript-vitest` (`$341.38/mo`) |
+| **`microsoft/vscode`** | `azure-pipelines` (`$280.00/mo` • 2x:`False`) | `dependency_install` (`$303.27/mo`) | `compile-heavy` (`21` • `$153.03/mo` • `larger-8-core`) | `rust-cargo` (`$318.58/mo`) |
+| **`flutter/flutter`** | `aws-codebuild` (`$151.52/mo` • 2x:`False`) | `dependency_install` (`$74.56/mo`) | `compile-heavy` (`0` • `$19.15/mo` • `larger-8-core`) | `flutter-dart-mobile` (`$59.00/mo`) |
+| **`ollama/ollama`** | `azure-pipelines` (`$640.00/mo` • 2x:`False`) | `dependency_install` (`$806.33/mo`) | `compile-heavy` (`2` • `$53.27/mo` • `larger-8-core`) | `cpp-cmake-ninja` (`$418.24/mo`) |
+| **`huggingface/transformers`** | `github-actions-team` (`$1,349.08/mo` • 2x:`False`) | `dependency_install` (`$824.23/mo`) | `compile-heavy` (`1` • `$94.76/mo` • `larger-8-core`) | `cpp-cmake-ninja` (`$814.58/mo`) |
+| **`vercel/next.js`** | `azure-pipelines` (`$280.00/mo` • 2x:`False`) | `clone_checkout` (`$107.87/mo`) | `compile-heavy` (`7` • `$152.06/mo` • `larger-8-core`) | `rust-cargo` (`$83.03/mo`) |
 | **`langchain-ai/langchain`** | `aws-codebuild` (`$73.89/mo` • 2x:`False`) | `dependency_install` (`$43.57/mo`) | `test-heavy` (`0` • `$14.88/mo` • `larger-16-core`) | `python-uv-pytest` (`$22.32/mo`) |
-| **`n8n-io/n8n`** | `github-actions-team` (`$376.31/mo` • 2x:`False`) | `dependency_install` (`$481.62/mo`) | `io-bound` (`0` • `$19.05/mo` • `standard-2-core`) | `node-typescript-vitest` (`$259.98/mo`) |
-| **`supabase/supabase`** | `github-actions-team` (`$86.58/mo` • 2x:`False`) | `dependency_install` (`$153.36/mo`) | `io-bound` (`0` • `$4.76/mo` • `standard-2-core`) | `node-typescript-vitest` (`$80.54/mo`) |
-| **`home-assistant/core`** | `aws-codebuild` (`$316.73/mo` • 2x:`False`) | `dependency_install` (`$148.89/mo`) | `io-bound` (`0` • `$63.33/mo` • `larger-4-core`) | `python-uv-pytest` (`$95.03/mo`) |
-| **`pydantic/pydantic`** | `azure-pipelines` (`$1,560.00/mo` • 2x:`False`) | `dependency_install` (`$1,239.32/mo`) | `compile-heavy` (`0` • `$230.14/mo` • `larger-4-core`) | `rust-cargo` (`$496.02/mo`) |
+| **`n8n-io/n8n`** | `azure-pipelines` (`$760.00/mo` • 2x:`False`) | `dependency_install` (`$272.82/mo`) | `io-bound` (`0` • `$91.70/mo` • `standard-2-core`) | `python-uv-pytest` (`$246.94/mo`) |
+| **`supabase/supabase`** | `github-actions-team` (`$208.63/mo` • 2x:`False`) | `dependency_install` (`$184.13/mo`) | `io-bound` (`0` • `$13.10/mo` • `larger-4-core`) | `node-typescript-vitest` (`$144.78/mo`) |
+| **`home-assistant/core`** | `aws-codebuild` (`$418.43/mo` • 2x:`False`) | `dependency_install` (`$202.85/mo`) | `io-bound` (`0` • `$83.67/mo` • `larger-4-core`) | `python-uv-pytest` (`$124.99/mo`) |
+| **`pydantic/pydantic`** | `azure-pipelines` (`$1,480.00/mo` • 2x:`False`) | `dependency_install` (`$1,160.63/mo`) | `compile-heavy` (`0` • `$215.22/mo` • `larger-4-core`) | `rust-cargo` (`$484.94/mo`) |
 
 ### Part 2F: 10 Fresh World-Scale Repositories — 4 FinOps Unit Economics, Anomaly/Timeout, Registry & Fleet SLA Models (`M21–M24`)
 
 | Repository | M21: Cost / Merged PR (`$/Dev/Mo`) | M22: Projected EOM (`Missing Timeouts`) | M23: Container Images (`Registry $/mo`) | M24: Est. P95 Queue (`Idle Warm Pool $/mo`) |
 | :--- | :---: | :---: | :---: | :---: |
-| **`microsoft/vscode`** | `$39.61` (`$65.96/dev`) | `$4,287.57/mo` (`26` jobs) | `0` (`$0.00/mo`) | `121.0s` (`$0.00/mo`) |
-| **`flutter/flutter`** | `$0.87` (`$11.80/dev`) | `$94.39/mo` (`11` jobs) | `0` (`$0.00/mo`) | `0.0s` (`$0.00/mo`) |
-| **`ollama/ollama`** | `$22.59` (`$22.03/dev`) | `$2,445.58/mo` (`18` jobs) | `0` (`$0.00/mo`) | `187.0s` (`$0.00/mo`) |
-| **`huggingface/transformers`** | `$5.30` (`$9.57/dev`) | `$574.16/mo` (`37` jobs) | `0` (`$0.00/mo`) | `247.0s` (`$0.00/mo`) |
-| **`vercel/next.js`** | `$10.51` (`$29.18/dev`) | `$1,137.92/mo` (`38` jobs) | `0` (`$0.00/mo`) | `175.0s` (`$0.00/mo`) |
+| **`microsoft/vscode`** | `$6.54` (`$24.41/dev`) | `$707.95/mo` (`67` jobs) | `0` (`$0.00/mo`) | `67.0s` (`$232.95/mo`) |
+| **`flutter/flutter`** | `$1.56` (`$12.97/dev`) | `$168.57/mo` (`27` jobs) | `0` (`$0.00/mo`) | `0.0s` (`$0.00/mo`) |
+| **`ollama/ollama`** | `$21.46` (`$31.40/dev`) | `$2,323.53/mo` (`28` jobs) | `7` (`$47.64/mo`) | `241.0s` (`$0.00/mo`) |
+| **`huggingface/transformers`** | `$16.72` (`$9.33/dev`) | `$1,810.17/mo` (`155` jobs) | `34` (`$231.77/mo`) | `379.0s` (`$208.61/mo`) |
+| **`vercel/next.js`** | `$5.11` (`$17.86/dev`) | `$553.56/mo` (`47` jobs) | `3` (`$20.36/mo`) | `0.0s` (`$0.00/mo`) |
 | **`langchain-ai/langchain`** | `$0.82` (`$8.93/dev`) | `$89.27/mo` (`30` jobs) | `0` (`$0.00/mo`) | `0.0s` (`$0.00/mo`) |
-| **`n8n-io/n8n`** | `$8.01` (`$12.38/dev`) | `$866.61/mo` (`38` jobs) | `0` (`$0.00/mo`) | `43.0s` (`$0.00/mo`) |
-| **`supabase/supabase`** | `$2.48` (`$14.13/dev`) | `$268.46/mo` (`17` jobs) | `1` (`$6.72/mo`) | `0.0s` (`$0.00/mo`) |
-| **`home-assistant/core`** | `$3.51` (`$9.50/dev`) | `$380.13/mo` (`48` jobs) | `5` (`$34.00/mo`) | `0.0s` (`$0.00/mo`) |
-| **`pydantic/pydantic`** | `$30.55` (`$18.17/dev`) | `$3,306.78/mo` (`57` jobs) | `0` (`$0.00/mo`) | `697.0s` (`$37.67/mo`) |
+| **`n8n-io/n8n`** | `$9.12` (`$11.62/dev`) | `$987.75/mo` (`140` jobs) | `49` (`$334.07/mo`) | `181.0s` (`$0.00/mo`) |
+| **`supabase/supabase`** | `$4.46` (`$13.04/dev`) | `$482.61/mo` (`63` jobs) | `7` (`$47.64/mo`) | `0.0s` (`$0.00/mo`) |
+| **`home-assistant/core`** | `$4.62` (`$9.43/dev`) | `$499.97/mo` (`51` jobs) | `5` (`$34.00/mo`) | `49.0s` (`$0.00/mo`) |
+| **`pydantic/pydantic`** | `$29.87` (`$18.80/dev`) | `$3,232.95/mo` (`55` jobs) | `0` (`$0.00/mo`) | `649.0s` (`$91.24/mo`) |

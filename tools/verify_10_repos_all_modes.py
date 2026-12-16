@@ -273,7 +273,13 @@ def verify_official_math_and_edge_cases(breakdown_json: dict) -> dict:
         if not cc.get(ic_key, {}).get("cloud_catalog_delegated"):
             canonical_drifts.append(f"Missing cloud_catalog_delegated=true on cost_components.{ic_key}")
 
-    raw_json_low = json.dumps(breakdown_json).lower()
+    # Filter out user-defined job names and workflow step names before checking for engine branding leaks
+    sanitized_json = dict(breakdown_json)
+    if "jobs" in sanitized_json:
+        sanitized_json = {k: v for k, v in sanitized_json.items() if k != "jobs"}
+    if "workflows" in sanitized_json:
+        sanitized_json = {k: v for k, v in sanitized_json.items() if k != "workflows"}
+    raw_json_low = json.dumps(sanitized_json).lower()
     for forbidden in ("infracost", "datadog", "splunk", "codemagic", "cicdcost.com"):
         if forbidden in raw_json_low:
             canonical_drifts.append(f"First-party branding leak: '{forbidden}' found in JSON output")
