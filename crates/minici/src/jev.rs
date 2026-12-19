@@ -159,6 +159,7 @@ fn fnv1a_128_hex(text: &str) -> String {
 
 static INTENT_CACHE: OnceLock<Mutex<Vec<(String, String, f64)>>> = OnceLock::new();
 static STEP_CACHE: OnceLock<Mutex<Vec<(String, StepSevenDecisions)>>> = OnceLock::new();
+static HEALTH_CACHE: OnceLock<Mutex<Option<(bool, Instant)>>> = OnceLock::new();
 
 pub struct SystemOneClient {
     endpoint: String,
@@ -214,6 +215,31 @@ impl SystemOneClient {
         &self.endpoint
     }
 
+    /// Classifier is up on a 2xx /health, or 404 (ollaya has no /health route). Cached 30 s.
+    /// shortcut: one cache slot per process, so one endpoint per process; key by endpoint if that changes.
+    fn classifier_reachable(&self) -> bool {
+        let cell = HEALTH_CACHE.get_or_init(|| Mutex::new(None));
+        if let Ok(guard) = cell.lock() {
+            if let Some((ok, at)) = *guard {
+                if at.elapsed().as_secs() < 30 {
+                    return ok;
+                }
+            }
+        }
+        let base = self.endpoint.trim_end_matches("/v1/systemone");
+        let code = Command::new("curl")
+            .args(["-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "0.3"])
+            .arg(format!("{base}/health"))
+            .output()
+            .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
+            .unwrap_or_default();
+        let ok = code.starts_with('2') || code == "404";
+        if let Ok(mut guard) = cell.lock() {
+            *guard = Some((ok, Instant::now()));
+        }
+        ok
+    }
+
     pub fn query_choice(
         &self,
         prompt: &str,
@@ -230,6 +256,9 @@ impl SystemOneClient {
                     }
                 }
             }
+            return None;
+        }
+        if !self.classifier_reachable() {
             return None;
         }
         let choice_json: Vec<String> = choices
@@ -1014,6 +1043,15 @@ mod tests {
         assert!(!endpoint_is_loopback("http://example.com/v1/systemone"));
         assert!(!endpoint_is_loopback("https://127.0.0.1/v1/systemone"));
         assert!(!endpoint_is_loopback("http://127.0.0.1.evil.example/v1/systemone"));
+    }
+
+    #[test]
+    fn classifier_health_probe_is_cached() {
+        let client = SystemOneClient { endpoint: "http://127.0.0.1:9/v1/systemone".into() };
+        assert!(!client.classifier_reachable());
+        let started = Instant::now();
+        assert!(!client.classifier_reachable());
+        assert!(started.elapsed().as_millis() < 500);
     }
 
     #[test]
