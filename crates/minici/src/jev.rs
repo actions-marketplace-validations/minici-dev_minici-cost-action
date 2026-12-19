@@ -1,7 +1,7 @@
 //! `/v1/systemone` classifier client, 7-Decision Step Classifier & Conversational FinOps Router
 //! (`crates/minici/src/jev.rs` — 100% Pure Rust `std`, Zero External Crate Dependencies).
 //!
-//! Bridges deterministic sub-millisecond 24-model FinOps math with calibrated `/v1/systemone`
+//! Bridges deterministic sub-millisecond FinOps math with calibrated `/v1/systemone`
 //! constrained `choice`, `noul` abstention, and `score` confidence across:
 //!   1. Unknown CI runner label -> canonical SKU `choice` (`catalog.rs`)
 //!   2. Arbitrary/foreign ERP CSV header -> canonical billing column `choice` (`telemetry.rs`)
