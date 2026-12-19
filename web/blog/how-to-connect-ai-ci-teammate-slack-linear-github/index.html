@@ -169,11 +169,6 @@ minici migrate --to github-arm64 --write</code></pre>
       <p>
         Keep engineering leads and DevOps teams aligned without logging into complex cloud billing consoles. MiniCI sends structured Block Kit receipts:
       </p>
-      <pre><code># Send Friday executive channel digest
-minici notify --slack-hook $SLACK_WEBHOOK_URL --channel "#eng-finops"
-
-# Trigger on 1.5x spend velocity anomalies
-minici notify --slack-hook $SLACK_WEBHOOK_URL --alert-on-velocity-spike 1.5</code></pre>
 
       <hr />
 
@@ -181,8 +176,6 @@ minici notify --slack-hook $SLACK_WEBHOOK_URL --alert-on-velocity-spike 1.5</cod
       <p>
         Connect CI compute spend directly to your team's Linear engineering initiatives and sprint cycles:
       </p>
-      <pre><code># Associate CI velocity with Linear engineering teams
-minici notify --linear-token $LINEAR_API_KEY --linear-team ENG</code></pre>
       <p>
         Linear cycle boards will display cumulative CI compute velocity, helping engineering managers understand which features consumed the most CI resources during the sprint.
       </p>

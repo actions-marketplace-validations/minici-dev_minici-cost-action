@@ -372,7 +372,7 @@ Expose all 8 deterministic CI FinOps tools (`minici_breakdown`, `minici_diff`, `
 
 ---
 
-## MiniCI Suite Roadmap & Enterprise Capabilities
+## Labs / Roadmap
 
 MiniCI is evolving from sub-millisecond PR cost diffing into the unified **MiniCI Autonomous CI/CD FinOps & Integrity Suite**:
 
