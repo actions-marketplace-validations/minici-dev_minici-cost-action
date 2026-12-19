@@ -164,6 +164,22 @@ pub struct SystemOneClient {
     endpoint: String,
 }
 
+/// Only loopback http and local files may act as the classifier endpoint.
+fn endpoint_is_loopback(url: &str) -> bool {
+    if url.starts_with("file://") {
+        return true;
+    }
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split('/').next().unwrap_or("");
+    let host = match authority.strip_prefix('[') {
+        Some(bracketed) => bracketed.split(']').next().unwrap_or(""),
+        None => authority.split(':').next().unwrap_or(""),
+    };
+    matches!(host, "127.0.0.1" | "localhost" | "::1")
+}
+
 impl SystemOneClient {
     pub fn from_env() -> Option<Self> {
         if let Ok(enabled) = env::var("MINICI_JEV_ENABLED") {
@@ -188,6 +204,9 @@ impl SystemOneClient {
         } else {
             format!("{}/v1/systemone", endpoint.trim_end_matches('/'))
         };
+        if !endpoint_is_loopback(&norm_endpoint) {
+            return None;
+        }
         Some(Self { endpoint: norm_endpoint })
     }
 
@@ -985,6 +1004,17 @@ pub fn answer_natural_language_finops_query(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classifier_endpoint_must_be_loopback() {
+        assert!(endpoint_is_loopback("http://127.0.0.1:11435/v1/systemone"));
+        assert!(endpoint_is_loopback("http://localhost:11435/v1/systemone"));
+        assert!(endpoint_is_loopback("http://[::1]:11435/v1/systemone"));
+        assert!(endpoint_is_loopback("file:///tmp/systemone.json"));
+        assert!(!endpoint_is_loopback("http://example.com/v1/systemone"));
+        assert!(!endpoint_is_loopback("https://127.0.0.1/v1/systemone"));
+        assert!(!endpoint_is_loopback("http://127.0.0.1.evil.example/v1/systemone"));
+    }
 
     #[test]
     fn systemone_choice_requires_calibrated_confidence() {
