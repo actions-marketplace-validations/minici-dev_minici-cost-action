@@ -11,6 +11,7 @@ pub mod engine;
 pub mod jev;
 pub mod optimizer;
 pub mod permissions;
+pub mod plugins;
 pub mod providers;
 pub mod renderer;
 pub mod telemetry;
@@ -50,6 +51,13 @@ COMMANDS:\n  \
   migrate      Evaluate or apply verified runner/platform migrations, with a cost payback verdict\n  \
   ask          Ask a CI/CD cost question in plain language (see `minici ask --help` for data flow)\n  \
   catalog      Inspect, sync, or override the pricing catalog (multi-vendor and cloud VM rates)\n  \
+  doctor       Check environment health, verify plugin versions and runner prerequisites\n  \
+  plugin       Manage on-demand modular plugins (list, install, remove)\n  \
+  guard        Pre-commit & PR diff scanner blocking assertion drops and test skips\n  \
+  tia          Call-graph & diff-based Test Impact Analysis for smart test pruning\n  \
+  flaky        Detect, isolate, and self-heal non-deterministic flaky CI tests\n  \
+  triage       Structural CI log scanner and root-cause failure extractor\n  \
+  bisector     Merge-tree binary search to isolate regression culprit commits\n  \
   cloud-price  Look up AWS EC2, GCP Compute Engine, or Azure VM on-demand and spot prices\n  \
   telemetry    Pull GitLab CI, CircleCI, or Bitbucket Pipelines run data into a normalized CSV\n  \
   mcp          Run the 8-tool MCP server over stdio (JSON-RPC 2.0) for AI agents and editors\n  \
@@ -2579,6 +2587,40 @@ fn print_subcommand_help(sub: &str) {
                --format <FMT>                 Output format for the result [default: text]\n\
                --quiet, -q                    Suppress banners"
         ),
+        "doctor" => println!(
+            "Usage: minici doctor\n\n\
+             Audit system environment, verify modular plugin health and runtime prerequisites."
+        ),
+        "plugin" | "plugins" => println!(
+            "Usage: minici plugin <list | install <name> | remove <name>>\n\n\
+             Inspect and manage MiniCI on-demand modular plugins."
+        ),
+        "guard" => println!(
+            "Usage: minici guard [OPTIONS]\n\n\
+             Audit unified diff or repository for 6-Vector AI Test-Tampering, Assertion Deletion & Tautologies.\n\n\
+             OPTIONS:\n\
+               --path, --repo <PATH>          Target repository root [default: .]\n\
+               --diff <FILE>                  Path to unified diff patch\n\
+               --base <REF>                   Compare against base Git ref\n\
+               --strict                       Exit non-zero if test-tampering or assertion deletion detected\n\
+               --format <table|json|markdown> Output format [default: table]"
+        ),
+        "tia" => println!(
+            "Usage: minici tia <select | run | trace-command | comment> [OPTIONS]\n\n\
+             3-Tier Smart Test Impact Analysis and scoped test runner."
+        ),
+        "flaky" => println!(
+            "Usage: minici flaky <audit | heal | ebpf | mock-bleed | shards | dag | comment> [OPTIONS]\n\n\
+             CI Flaky test detector, deterministic test runner and eBPF tracer."
+        ),
+        "triage" => println!(
+            "Usage: minici triage <scan | explain | comment | replay> [OPTIONS]\n\n\
+             Structural CI log scanner, root-cause extractor and telemetry aggregator."
+        ),
+        "bisector" => println!(
+            "Usage: minici bisector <run | comment | doctor> [OPTIONS]\n\n\
+             O(log2 N) merge-tree binary search to isolate regression culprit commits."
+        ),
         _ => print_help(),
     }
 }
@@ -5022,6 +5064,36 @@ fn main() {
             );
         }
 
+        "doctor" => {
+            std::process::exit(plugins::run_doctor());
+        }
+
+        "plugin" | "plugins" => {
+            std::process::exit(plugins::run_plugin_command(rest));
+        }
+
+        "guard" => {
+            let mut forward_args = vec!["audit".to_string()];
+            forward_args.extend_from_slice(rest);
+            std::process::exit(plugins::dispatch_plugin("minici-assertion-guard", "guard", &forward_args));
+        }
+
+        "tia" => {
+            std::process::exit(plugins::dispatch_plugin("minici-tia", "tia", rest));
+        }
+
+        "flaky" => {
+            std::process::exit(plugins::dispatch_plugin("minici-flaky", "flaky", rest));
+        }
+
+        "triage" => {
+            std::process::exit(plugins::dispatch_plugin("minici-triage", "triage", rest));
+        }
+
+        "bisector" => {
+            std::process::exit(plugins::dispatch_plugin("minici-bisector", "bisector", rest));
+        }
+
         _ => {
             print_help();
         }
@@ -5420,6 +5492,13 @@ jobs:
                 "migrate",
                 "ask",
                 "catalog",
+                "doctor",
+                "plugin",
+                "guard",
+                "tia",
+                "flaky",
+                "triage",
+                "bisector",
                 "cloud-price",
                 "telemetry",
                 "mcp",
