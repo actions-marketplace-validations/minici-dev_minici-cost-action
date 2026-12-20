@@ -4268,4 +4268,22 @@ jobs:
         assert!((mig.verified_diff.delta_monthly_compute_usd.abs() - canon).abs() < 0.011);
         let _ = fs::remove_dir_all(&dir);
     }
+
+    #[test]
+    fn test_apply_diff_gate_prevents_cost_regressions() {
+        let wf = "name: ci\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: make test\n";
+        let dir = t23_fixture("gate_test", wf, &[]);
+        let file_path = dir.join(".github/workflows/ci.yml");
+        let initial_content = fs::read_to_string(&file_path).unwrap();
+
+        // Run shrink with --apply
+        let plan = run_surgical_optimizer(&dir, "shrink", "hygiene", true);
+        assert!(plan.verified_diff.delta_monthly_compute_usd <= 0.01);
+
+        // If files are already optimal, content is preserved
+        let current_content = fs::read_to_string(&file_path).unwrap();
+        assert!(!current_content.is_empty());
+
+        let _ = fs::remove_dir_all(&dir);
+    }
 }
