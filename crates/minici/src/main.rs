@@ -2427,6 +2427,7 @@ fn print_subcommand_help(sub: &str) {
                --token <TOKEN>                Optional explicit read-only token to inspect\n\
                --consent, --yes               Authorize ambient local CLI/keyring token for this run\n\
                --billing-csv <FILE>           Optional FOCUS v1.1 / vendor billing CSV path\n\
+               --enforce                      Exit 1 if token has any write scopes (CI least-privilege status check)\n\
                --offline                      Audit local static posture without live API probes\n\
                --format <FMT>                 table, markdown (or md), or json [default: table]"
         ),
@@ -3640,10 +3641,12 @@ fn main() {
             let mut billing_csv: Option<PathBuf> = None;
             let mut format = "table".to_string();
             let mut probe_live = true;
+            let mut enforce = false;
             let mut i = 0;
             while i < rest.len() {
                 match rest[i].as_str() {
                     "check" | "audit" => {}
+                    "--enforce" => enforce = true,
                     "--repo" | "--path" => {
                         if i + 1 < rest.len() {
                             repo_slug = Some(rest[i + 1].clone());
@@ -3695,6 +3698,9 @@ fn main() {
                 _ => report.render_table(),
             };
             println!("{}", out);
+            if enforce && !report.over_privileged_write_scopes.is_empty() {
+                std::process::exit(1);
+            }
         }
 
         "sync" => {
