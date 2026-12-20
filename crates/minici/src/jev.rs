@@ -39,6 +39,7 @@ pub const CANONICAL_FINOPS_INTENTS: &[&str] = &[
     "wait_time_and_flake_tax",
     "quota_and_eom_forecast",
     "pr_diff_impact",
+    "step_and_job_cost_driver",
 ];
 
 #[derive(Debug, Clone)]
@@ -594,7 +595,17 @@ fn route_finops_intent(question: &str) -> (String, f64, String) {
     }
 
     // Deterministic sub-millisecond intent router when offline
-    let (intent, conf) = if q_norm.contains("permission")
+    let (intent, conf) = if q_norm.contains("which step")
+        || q_norm.contains("which job")
+        || q_norm.contains("slowest job")
+        || q_norm.contains("biggest job")
+        || q_norm.contains("cost driver")
+        || q_norm.contains("most cost")
+        || q_norm.contains("drives most")
+        || q_norm.contains("highest cost")
+    {
+        ("step_and_job_cost_driver", 0.95)
+    } else if q_norm.contains("permission")
         || q_norm.contains("token")
         || q_norm.contains("scope")
         || q_norm.contains("least-privilege")
@@ -716,6 +727,52 @@ pub fn answer_natural_language_finops_query(
     let q_low = clean_q.to_ascii_lowercase();
 
     let (headline, bullets, next_cmd) = match intent.as_str() {
+        "step_and_job_cost_driver" => {
+            let rep = analyze_path(repo_dir, None);
+            let mut sorted_jobs: Vec<_> = rep.jobs.iter().collect();
+            sorted_jobs.sort_by(|a, b| {
+                let cost_a = a.run_compute_cost_usd * a.effective_monthly_runs(rep.monthly_runs);
+                let cost_b = b.run_compute_cost_usd * b.effective_monthly_runs(rep.monthly_runs);
+                cost_b.partial_cmp(&cost_a).unwrap_or(std::cmp::Ordering::Equal)
+            });
+            let top_job = sorted_jobs.first();
+            let (job_name, job_cost, job_mins, job_runner) = match top_job {
+                Some(j) => (
+                    j.job_id.as_str(),
+                    j.run_compute_cost_usd * j.effective_monthly_runs(rep.monthly_runs),
+                    j.total_billed_mins_all_matrix,
+                    j.runner_label.as_str(),
+                ),
+                None => ("ci / test", 0.0, 0.0, "ubuntu-latest"),
+            };
+            (
+                format!(
+                    "The primary cost driver in this repository is `{}` running on `{}` at `${:.2}/mo` (`{:.1}m/run`, `{:.1}%` of total spend).",
+                    job_name,
+                    job_runner,
+                    job_cost,
+                    job_mins,
+                    if rep.gross_monthly_compute_cost_usd > 0.0 {
+                        (job_cost / rep.gross_monthly_compute_cost_usd) * 100.0
+                    } else {
+                        0.0
+                    }
+                ),
+                vec![
+                    format!(
+                        "Top Job Breakdown: `{}` costs `${:.2}/mo` across `{}` monthly runs ({:.1}m billed/run)",
+                        job_name, job_cost, rep.monthly_runs, job_mins
+                    ),
+                    format!(
+                        "Primary Optimization Phase: `{}` (~{:.0}h effort reclaims ~${:.2}/mo)",
+                        rep.cost_components.best_first_optimization_phase,
+                        rep.cost_components.best_first_optimization_effort_hours,
+                        rep.cost_components.best_first_optimization_monthly_savings_usd
+                    ),
+                ],
+                format!("minici breakdown --path {} --all", repo_dir.display()),
+            )
+        }
         "permissions_security_audit" => {
             let audit = permissions::run_permissions_audit(&repo_dir.display().to_string(), None, false, None);
             (
@@ -1136,6 +1193,30 @@ mod tests {
         );
         assert_eq!(ans_gl.routed_intent, "cross_platform_migration");
         assert!(ans_gl.headline_answer.contains("gitlab-ci"));
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_ask_step_and_job_cost_driver() {
+        let tmp = std::env::temp_dir().join("minici_jev_ask_step_driver_test");
+        let wf = tmp.join(".github").join("workflows");
+        let _ = fs::remove_dir_all(&tmp);
+        let _ = fs::create_dir_all(&wf);
+        fs::write(
+            wf.join("ci.yml"),
+            "name: CI\non: [push]\njobs:\n  quick-lint:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm run lint\n  heavy-e2e:\n    runs-on: macos-latest\n    steps:\n      - run: make e2e-tests\n",
+        )
+        .unwrap();
+
+        let ans = answer_natural_language_finops_query(
+            "which step drives most CI cost",
+            &tmp,
+            None,
+        );
+        assert_eq!(ans.routed_intent, "step_and_job_cost_driver");
+        assert!(ans.headline_answer.contains("heavy-e2e"), "headline missing top driver: {}", ans.headline_answer);
+        assert!(ans.to_json().contains("heavy-e2e"), "json missing top driver: {}", ans.to_json());
 
         let _ = fs::remove_dir_all(&tmp);
     }

@@ -4274,7 +4274,7 @@ jobs:
         let wf = "name: ci\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    timeout-minutes: 10\n    steps:\n      - uses: actions/checkout@v4\n      - run: make test\n";
         let dir = t23_fixture("gate_test", wf, &[]);
         let file_path = dir.join(".github/workflows/ci.yml");
-        let initial_content = fs::read_to_string(&file_path).unwrap();
+        let _initial_content = fs::read_to_string(&file_path).unwrap();
 
         // Run shrink with --apply
         let plan = run_surgical_optimizer(&dir, "shrink", "hygiene", true);
