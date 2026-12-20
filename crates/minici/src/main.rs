@@ -12,6 +12,7 @@ pub mod jev;
 pub mod optimizer;
 pub mod permissions;
 pub mod plugins;
+pub mod policy;
 pub mod providers;
 pub mod renderer;
 pub mod telemetry;

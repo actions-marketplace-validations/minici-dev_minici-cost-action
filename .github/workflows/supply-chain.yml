@@ -1,0 +1,46 @@
+name: Supply Chain Security & SBOM
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '0 4 * * 1' # Every Monday at 04:00 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  rust-audit-sbom:
+    name: Rust Cargo Audit & CycloneDX SBOM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install Stable Rust Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Cargo Audit & CycloneDX
+        run: |
+          cargo install cargo-audit --locked
+          cargo install cargo-cyclonedx --locked
+
+      - name: Run Cargo Security Audit
+        run: |
+          cd crates/minici
+          cargo audit
+
+      - name: Generate CycloneDX SBOM
+        run: |
+          cd crates/minici
+          cargo cyclonedx --format json --output-pattern json
+          ls -la minici.cdx.json
+
+      - name: Upload SBOM Artifact
+        uses: actions/upload-artifact@4cec3d8aa04e39d1a68397de0c4cd6fb9dce8ec1 # v4.6.1
+        with:
+          name: minici-rust-sbom
+          path: crates/minici/minici.cdx.json
+          if-no-files-found: error
