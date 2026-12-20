@@ -5848,11 +5848,58 @@ jobs:
         assert!(bot_shrink.contains("```suggestion") || bot_shrink.contains("MINICI-SHRINK"));
         let bot_why = route_at_minici_comment_command("@minici why", &dir).unwrap();
         assert!(bot_why.contains("Root-Cause & Spend Velocity Receipt"));
+        let bot_anom = route_at_minici_comment_command("@minici anomalies", &dir).unwrap();
+        assert!(bot_anom.contains("Root-Cause & Spend Velocity Receipt"));
         let bot_perm = route_at_minici_comment_command("@minici permissions", &dir).unwrap();
         assert!(bot_perm.contains("Security & Least-Privilege Trust Receipt"));
+        let bot_diff = route_at_minici_comment_command_with_base("@minici diff", &dir, Some(&head_dir)).unwrap();
+        assert!(bot_diff.contains("CI/CD Cost Diff") || bot_diff.contains("Pull Request") || bot_diff.contains("Merge Request"));
+        let bot_breakdown = route_at_minici_comment_command("@minici breakdown", &dir).unwrap();
+        assert!(bot_breakdown.contains("OVERALL TOTAL") || bot_breakdown.contains("MONTHLY COST"));
 
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&head_dir);
+    }
+
+    #[test]
+    fn test_route_at_minici_comment_commands_standalone_diff_and_receipts() {
+        let dir = std::env::temp_dir().join("minici_route_comment_test_dir");
+        let base_dir = std::env::temp_dir().join("minici_route_comment_base_dir");
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&base_dir);
+
+        fs::create_dir_all(dir.join(".github/workflows")).unwrap();
+        fs::create_dir_all(base_dir.join(".github/workflows")).unwrap();
+
+        fs::write(
+            base_dir.join(".github/workflows/ci.yml"),
+            "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n",
+        )
+        .unwrap();
+
+        fs::write(
+            dir.join(".github/workflows/ci.yml"),
+            "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n  e2e:\n    runs-on: macos-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm run e2e\n",
+        )
+        .unwrap();
+
+        // 1. diff
+        let diff_out = route_at_minici_comment_command_with_base("@minici diff", &dir, Some(&base_dir)).unwrap();
+        assert!(diff_out.contains("CI/CD Cost Diff"), "diff output missing title: {}", diff_out);
+
+        // 2. why & anomalies
+        let why_out = route_at_minici_comment_command("@minici why", &dir).unwrap();
+        assert!(why_out.contains("Root-Cause & Spend Velocity Receipt"), "why output missing title: {}", why_out);
+
+        let anom_out = route_at_minici_comment_command("@minici anomalies", &dir).unwrap();
+        assert!(anom_out.contains("Root-Cause & Spend Velocity Receipt"), "anomalies output missing title: {}", anom_out);
+
+        // 3. permissions
+        let perm_out = route_at_minici_comment_command("@minici permissions", &dir).unwrap();
+        assert!(perm_out.contains("Security & Least-Privilege Trust Receipt"), "permissions output missing title: {}", perm_out);
+
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&base_dir);
     }
 
     #[test]
