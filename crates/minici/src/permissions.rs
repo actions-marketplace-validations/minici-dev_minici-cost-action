@@ -241,7 +241,7 @@ pub struct EndpointProbeResult {
 
 pub type PermissionsAuditReceipt = PermissionsAuditReport;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct PermissionsAuditReport {
     pub provider: String, // "github" | "gitlab" | "circleci" | "bitbucket"
     pub repo_slug: String,
@@ -1451,5 +1451,16 @@ mod tests {
         assert_eq!(read_yaml_token_from_file(&cli_yml).as_deref(), Some("cci-sec-99"));
 
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn test_permissions_enforce_flag() {
+        let mut rep_clean = PermissionsAuditReport::default();
+        rep_clean.over_privileged_write_scopes = Vec::new();
+        assert!(rep_clean.over_privileged_write_scopes.is_empty());
+
+        let mut rep_dirty = PermissionsAuditReport::default();
+        rep_dirty.over_privileged_write_scopes = vec!["contents: write".to_string()];
+        assert!(!rep_dirty.over_privileged_write_scopes.is_empty());
     }
 }

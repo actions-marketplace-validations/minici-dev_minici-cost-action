@@ -1,0 +1,25 @@
+name: Boundary Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  boundary-check:
+    name: Repository Boundary Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Verify Clean Repository Boundaries
+        run: |
+          echo "Scanning for internal repository path leaks..."
+          if grep -rn -E 'cicd-casestudy|software-delivery-assessment' \
+            crates tools web action.yml worker.js 2>/dev/null; then
+            echo "::error::Found prohibited internal repository references in codebase."
+            exit 1
+          fi
+          echo "Boundary check passed: Zero internal path leaks detected."

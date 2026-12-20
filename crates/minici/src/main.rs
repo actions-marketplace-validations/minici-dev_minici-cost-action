@@ -5,11 +5,14 @@
 //! Zero external crate dependencies (`std` only) so it compiles offline in < 2s anywhere.
 //! Always exits with Code 0 (`Informational Only`).
 
+pub mod audit;
 pub mod catalog;
 pub mod engine;
 pub mod jev;
 pub mod optimizer;
 pub mod permissions;
+pub mod plugins;
+pub mod policy;
 pub mod providers;
 pub mod renderer;
 pub mod telemetry;
@@ -40,6 +43,7 @@ COMMANDS:\n  \
   breakdown    Calculate CI/CD cost, free-tier quota usage %, and developer wait-time breakdown\n  \
   diff         Compare a PR's workflows/branches/repos against a base to show the CI cost and time change\n  \
   anomalies    Show spend velocity, quota, timeout and reducible-savings signals\n  \
+  why          Alias for anomalies: root-cause spend velocity and savings receipt\n  \
   comment      Render or post the sticky PR/MR or Slack CI cost comment (and @minici bot replies)\n  \
   permissions  Check token permissions are read-only and telemetry field coverage; manage consent\n  \
   sync         Pull GitHub Actions telemetry (ETag-cached) or import a billing CSV into .minici/telemetry.lock.json\n  \
@@ -48,6 +52,13 @@ COMMANDS:\n  \
   migrate      Evaluate or apply verified runner/platform migrations, with a cost payback verdict\n  \
   ask          Ask a CI/CD cost question in plain language (see `minici ask --help` for data flow)\n  \
   catalog      Inspect, sync, or override the pricing catalog (multi-vendor and cloud VM rates)\n  \
+  doctor       Check environment health, verify plugin versions and runner prerequisites\n  \
+  plugin       Manage on-demand modular plugins (list, install, remove)\n  \
+  guard        Pre-commit & PR diff scanner blocking assertion drops and test skips\n  \
+  tia          Call-graph & diff-based Test Impact Analysis for smart test pruning\n  \
+  flaky        Detect, isolate, and self-heal non-deterministic flaky CI tests\n  \
+  triage       Structural CI log scanner and root-cause failure extractor\n  \
+  bisector     Merge-tree binary search to isolate regression culprit commits\n  \
   cloud-price  Look up AWS EC2, GCP Compute Engine, or Azure VM on-demand and spot prices\n  \
   telemetry    Pull GitLab CI, CircleCI, or Bitbucket Pipelines run data into a normalized CSV\n  \
   mcp          Run the 8-tool MCP server over stdio (JSON-RPC 2.0) for AI agents and editors\n  \
@@ -1461,6 +1472,75 @@ fn render_pr_autofix_appendix(repo_dir: &Path) -> String {
     md
 }
 
+/// Renders the Root-Cause & Spend Velocity Receipt for CLI `why` and `anomalies` commands.
+pub fn render_why_receipt_cli(rep: &BreakdownReport) -> String {
+    let cc = &rep.cost_components;
+    format!(
+        "MiniCI Root-Cause & Spend Velocity Receipt (`minici why`)\n\
+         ─────────────────────────────────────────────────────────────────────────────\n\
+         • Provenance Mode     : {} ({:.2} ms)\n\
+         • Unit Economics      : ${:.2} / merged PR • ${:.2} / active dev / mo ({:.1}% top-workflow share • Owner: {})\n\
+         • 7d vs Baseline      : {:.2}x (Alert active: {} • Projected EOM: ${:.2}/mo)\n\
+         • Primary Cost Driver : {} (~{:.0}h effort reclaims ~${:.2}/mo, {:.1} mo payback)\n\
+         • Hung-Job Timeout    : {} job(s) missing timeout-minutes (${:.2} 6h worst-case exposure)\n\
+         • Recommendation      : {}",
+        rep.provenance_mode,
+        rep.execution_time_ms,
+        cc.cost_per_merged_pr_usd,
+        cc.cost_per_active_dev_monthly_usd,
+        cc.top_workflow_cost_share_pct,
+        cc.top_codeowners_team,
+        cc.burn_velocity_7d_vs_30d_ratio,
+        cc.spend_anomaly_alert_active,
+        cc.projected_eom_compute_usd,
+        cc.best_first_optimization_phase,
+        cc.best_first_optimization_effort_hours,
+        cc.best_first_optimization_monthly_savings_usd,
+        cc.best_first_optimization_payback_months,
+        cc.jobs_missing_timeout_minutes_count,
+        cc.hung_job_360m_worst_case_exposure_usd,
+        if cc.jobs_missing_cache > 0 || cc.jobs_missing_timeout_minutes_count > 0 {
+            "Run `minici shrink` for committable workflow optimizations."
+        } else {
+            "Workflow cache & runner profile look healthy."
+        }
+    )
+}
+
+/// Renders the Markdown Root-Cause & Spend Velocity Receipt for `why` and `anomalies`.
+pub fn render_why_receipt_markdown(rep: &BreakdownReport) -> String {
+    let cc = &rep.cost_components;
+    format!(
+        "### 🔎 MiniCI Root-Cause & Spend Velocity Receipt (`minici why`)\n\n\
+         - **Provenance Mode:** `{}` (`{:.2} ms`)\n\
+         - **Unit Economics:** **`${:.2}` / merged PR** • **`${:.2}` / active developer / mo** (`{:.1}%` top-workflow share • Owner: `{}`)\n\
+         - **7d vs Prior Baseline Velocity:** `{:.2}x` (Alert active: `{}` • Projected EOM: **`${:.2}/mo`**)\n\
+         - **Primary Cost Driver Phase:** `{}` (`~{:.0}h` engineering effort reclaims **`~${:.2}/mo`**, `{:.1} mo` payback)\n\
+         - **Hung-Job Timeout Guardrail:** `{}` job(s) missing `timeout-minutes` (`${:.2}` worst-case 6-hour exposure)\n\
+         - **Recommendation:** {}\n",
+        rep.provenance_mode,
+        rep.execution_time_ms,
+        cc.cost_per_merged_pr_usd,
+        cc.cost_per_active_dev_monthly_usd,
+        cc.top_workflow_cost_share_pct,
+        cc.top_codeowners_team,
+        cc.burn_velocity_7d_vs_30d_ratio,
+        cc.spend_anomaly_alert_active,
+        cc.projected_eom_compute_usd,
+        cc.best_first_optimization_phase,
+        cc.best_first_optimization_effort_hours,
+        cc.best_first_optimization_monthly_savings_usd,
+        cc.best_first_optimization_payback_months,
+        cc.jobs_missing_timeout_minutes_count,
+        cc.hung_job_360m_worst_case_exposure_usd,
+        if cc.jobs_missing_cache > 0 || cc.jobs_missing_timeout_minutes_count > 0 {
+            "Run `@minici shrink` for committable PR suggestions."
+        } else {
+            "Workflow cache & runner profile look healthy."
+        }
+    )
+}
+
 /// Routes interactive `@minici <cmd>` mentions inside GitHub Pull Request / Issue comments.
 pub fn route_at_minici_comment_command(comment_body: &str, repo_dir: &Path) -> Option<String> {
     route_at_minici_comment_command_with_base(comment_body, repo_dir, None)
@@ -2356,6 +2436,7 @@ fn print_subcommand_help(sub: &str) {
                --token <TOKEN>                Optional explicit read-only token to inspect\n\
                --consent, --yes               Authorize ambient local CLI/keyring token for this run\n\
                --billing-csv <FILE>           Optional FOCUS v1.1 / vendor billing CSV path\n\
+               --enforce                      Exit 1 if token has any write scopes (CI least-privilege status check)\n\
                --offline                      Audit local static posture without live API probes\n\
                --format <FMT>                 table, markdown (or md), or json [default: table]"
         ),
@@ -2467,11 +2548,12 @@ fn print_subcommand_help(sub: &str) {
              Scaffold .minici/hooks.json (PreToolUse/PostToolUse), .mcp.json, and .github/workflows/minici-cost.yml."
         ),
         "launch-pack" => println!(
-            "Usage: minici launch-pack [--feature <NAME>] [--out-file <FILE>]\n\n\
+            "Usage: minici launch-pack --out <DIR> [--feature <NAME>] [--out-file <FILE>]\n\n\
              Generate launch and partner-profile Markdown for a feature.\n\n\
              OPTIONS:\n\
+               --out <DIR>                    Required. Directory to write F3_RECEIPT_LAUNCH_PROFILES.md into\n\
                --feature <NAME>               Feature name to write the pack about\n\
-               --out-file <FILE>              Write Markdown to a file instead of stdout"
+               --out-file <FILE>              Write Markdown to this exact file path"
         ),
         "login" => println!(
             "Usage: minici login [KEY] [OPTIONS]\n\n\
@@ -2505,6 +2587,40 @@ fn print_subcommand_help(sub: &str) {
                --api-url, --url <URL>         Cloud API base URL override\n\
                --format <FMT>                 Output format for the result [default: text]\n\
                --quiet, -q                    Suppress banners"
+        ),
+        "doctor" => println!(
+            "Usage: minici doctor\n\n\
+             Audit system environment, verify modular plugin health and runtime prerequisites."
+        ),
+        "plugin" | "plugins" => println!(
+            "Usage: minici plugin <list | install <name> | remove <name>>\n\n\
+             Inspect and manage MiniCI on-demand modular plugins."
+        ),
+        "guard" => println!(
+            "Usage: minici guard [OPTIONS]\n\n\
+             Audit unified diff or repository for 6-Vector AI Test-Tampering, Assertion Deletion & Tautologies.\n\n\
+             OPTIONS:\n\
+               --path, --repo <PATH>          Target repository root [default: .]\n\
+               --diff <FILE>                  Path to unified diff patch\n\
+               --base <REF>                   Compare against base Git ref\n\
+               --strict                       Exit non-zero if test-tampering or assertion deletion detected\n\
+               --format <table|json|markdown> Output format [default: table]"
+        ),
+        "tia" => println!(
+            "Usage: minici tia <select | run | trace-command | comment> [OPTIONS]\n\n\
+             3-Tier Smart Test Impact Analysis and scoped test runner."
+        ),
+        "flaky" => println!(
+            "Usage: minici flaky <audit | heal | ebpf | mock-bleed | shards | dag | comment> [OPTIONS]\n\n\
+             CI Flaky test detector, deterministic test runner and eBPF tracer."
+        ),
+        "triage" => println!(
+            "Usage: minici triage <scan | explain | comment | replay> [OPTIONS]\n\n\
+             Structural CI log scanner, root-cause extractor and telemetry aggregator."
+        ),
+        "bisector" => println!(
+            "Usage: minici bisector <run | comment | doctor> [OPTIONS]\n\n\
+             O(log2 N) merge-tree binary search to isolate regression culprit commits."
         ),
         _ => print_help(),
     }
@@ -2660,7 +2776,8 @@ fn main() {
             let output = match format.as_str() {
                 "slack" => render_slack_mrkdwn_anomalies(&report),
                 "json" => report.to_json(),
-                _ => render_cli_compact_summary(&report),
+                "markdown" | "md" => render_why_receipt_markdown(&report),
+                _ => render_why_receipt_cli(&report),
             };
             println!("{}", output);
         }
@@ -3568,10 +3685,12 @@ fn main() {
             let mut billing_csv: Option<PathBuf> = None;
             let mut format = "table".to_string();
             let mut probe_live = true;
+            let mut enforce = false;
             let mut i = 0;
             while i < rest.len() {
                 match rest[i].as_str() {
                     "check" | "audit" => {}
+                    "--enforce" => enforce = true,
                     "--repo" | "--path" => {
                         if i + 1 < rest.len() {
                             repo_slug = Some(rest[i + 1].clone());
@@ -3623,6 +3742,9 @@ fn main() {
                 _ => report.render_table(),
             };
             println!("{}", out);
+            if enforce && !report.over_privileged_write_scopes.is_empty() {
+                std::process::exit(1);
+            }
         }
 
         "sync" => {
@@ -4899,7 +5021,7 @@ fn main() {
 
         "launch-pack" => {
             let mut feature = "cost-receipt".to_string();
-            let mut out_file = PathBuf::from("launch_packs/F3_RECEIPT_LAUNCH_PROFILES.md");
+            let mut out_file: Option<PathBuf> = None;
             let mut i = 0;
             while i < rest.len() {
                 match rest[i].as_str() {
@@ -4909,9 +5031,15 @@ fn main() {
                             i += 1;
                         }
                     }
+                    "--out" => {
+                        if i + 1 < rest.len() {
+                            out_file = Some(PathBuf::from(&rest[i + 1]).join("F3_RECEIPT_LAUNCH_PROFILES.md"));
+                            i += 1;
+                        }
+                    }
                     "--out-file" => {
                         if i + 1 < rest.len() {
-                            out_file = PathBuf::from(&rest[i + 1]);
+                            out_file = Some(PathBuf::from(&rest[i + 1]));
                             i += 1;
                         }
                     }
@@ -4919,6 +5047,11 @@ fn main() {
                 }
                 i += 1;
             }
+            // Never default into the working directory: an explicit target is required.
+            let Some(out_file) = out_file else {
+                eprintln!("launch-pack needs --out <dir>. Default target would be launch_packs/ (not written). Nothing written.");
+                std::process::exit(2);
+            };
             let sample = analyze_path(Path::new("."), None);
             let content =
                 generate_post_tool_use_launch_pack(&feature, sample.execution_time_us.max(180));
@@ -4930,6 +5063,36 @@ fn main() {
                 "✅ Generated 6-Channel PostToolUse Launch & Partner Profile Pack -> {}",
                 out_file.display()
             );
+        }
+
+        "doctor" => {
+            std::process::exit(plugins::run_doctor());
+        }
+
+        "plugin" | "plugins" => {
+            std::process::exit(plugins::run_plugin_command(rest));
+        }
+
+        "guard" => {
+            let mut forward_args = vec!["audit".to_string()];
+            forward_args.extend_from_slice(rest);
+            std::process::exit(plugins::dispatch_plugin("minici-assertion-guard", "guard", &forward_args));
+        }
+
+        "tia" => {
+            std::process::exit(plugins::dispatch_plugin("minici-tia", "tia", rest));
+        }
+
+        "flaky" => {
+            std::process::exit(plugins::dispatch_plugin("minici-flaky", "flaky", rest));
+        }
+
+        "triage" => {
+            std::process::exit(plugins::dispatch_plugin("minici-triage", "triage", rest));
+        }
+
+        "bisector" => {
+            std::process::exit(plugins::dispatch_plugin("minici-bisector", "bisector", rest));
         }
 
         _ => {
@@ -5321,6 +5484,7 @@ jobs:
                 "breakdown",
                 "diff",
                 "anomalies",
+                "why",
                 "comment",
                 "permissions",
                 "sync",
@@ -5329,6 +5493,13 @@ jobs:
                 "migrate",
                 "ask",
                 "catalog",
+                "doctor",
+                "plugin",
+                "guard",
+                "tia",
+                "flaky",
+                "triage",
+                "bisector",
                 "cloud-price",
                 "telemetry",
                 "mcp",
@@ -5848,11 +6019,83 @@ jobs:
         assert!(bot_shrink.contains("```suggestion") || bot_shrink.contains("MINICI-SHRINK"));
         let bot_why = route_at_minici_comment_command("@minici why", &dir).unwrap();
         assert!(bot_why.contains("Root-Cause & Spend Velocity Receipt"));
+        let bot_anom = route_at_minici_comment_command("@minici anomalies", &dir).unwrap();
+        assert!(bot_anom.contains("Root-Cause & Spend Velocity Receipt"));
         let bot_perm = route_at_minici_comment_command("@minici permissions", &dir).unwrap();
         assert!(bot_perm.contains("Security & Least-Privilege Trust Receipt"));
+        let bot_diff = route_at_minici_comment_command_with_base("@minici diff", &dir, Some(&head_dir)).unwrap();
+        assert!(bot_diff.contains("CI/CD Cost Diff") || bot_diff.contains("Pull Request") || bot_diff.contains("Merge Request"));
+        let bot_breakdown = route_at_minici_comment_command("@minici breakdown", &dir).unwrap();
+        assert!(bot_breakdown.contains("OVERALL TOTAL") || bot_breakdown.contains("MONTHLY COST"));
 
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&head_dir);
+    }
+
+    #[test]
+    fn test_route_at_minici_comment_commands_standalone_diff_and_receipts() {
+        let dir = std::env::temp_dir().join("minici_route_comment_test_dir");
+        let base_dir = std::env::temp_dir().join("minici_route_comment_base_dir");
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&base_dir);
+
+        fs::create_dir_all(dir.join(".github/workflows")).unwrap();
+        fs::create_dir_all(base_dir.join(".github/workflows")).unwrap();
+
+        fs::write(
+            base_dir.join(".github/workflows/ci.yml"),
+            "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n",
+        )
+        .unwrap();
+
+        fs::write(
+            dir.join(".github/workflows/ci.yml"),
+            "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n  e2e:\n    runs-on: macos-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm run e2e\n",
+        )
+        .unwrap();
+
+        // 1. diff
+        let diff_out = route_at_minici_comment_command_with_base("@minici diff", &dir, Some(&base_dir)).unwrap();
+        assert!(diff_out.contains("CI/CD Cost Diff"), "diff output missing title: {}", diff_out);
+
+        // 2. why & anomalies
+        let why_out = route_at_minici_comment_command("@minici why", &dir).unwrap();
+        assert!(why_out.contains("Root-Cause & Spend Velocity Receipt"), "why output missing title: {}", why_out);
+
+        let anom_out = route_at_minici_comment_command("@minici anomalies", &dir).unwrap();
+        assert!(anom_out.contains("Root-Cause & Spend Velocity Receipt"), "anomalies output missing title: {}", anom_out);
+
+        // 3. permissions
+        let perm_out = route_at_minici_comment_command("@minici permissions", &dir).unwrap();
+        assert!(perm_out.contains("Security & Least-Privilege Trust Receipt"), "permissions output missing title: {}", perm_out);
+
+        let _ = fs::remove_dir_all(&dir);
+        let _ = fs::remove_dir_all(&base_dir);
+    }
+
+    #[test]
+    fn test_why_and_anomalies_cli_dispatch() {
+        let dir = std::env::temp_dir().join("minici_why_anom_cli_test_dir");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join(".github/workflows")).unwrap();
+        fs::write(
+            dir.join(".github/workflows/ci.yml"),
+            "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n",
+        )
+        .unwrap();
+
+        let rep = analyze_path(&dir, None);
+        let cli_why = render_why_receipt_cli(&rep);
+        assert!(cli_why.contains("MiniCI Root-Cause & Spend Velocity Receipt"), "cli why missing title: {}", cli_why);
+        assert!(cli_why.contains("Provenance Mode"), "cli why missing provenance: {}", cli_why);
+
+        let md_why = render_why_receipt_markdown(&rep);
+        assert!(md_why.contains("Root-Cause & Spend Velocity Receipt"), "md why missing title: {}", md_why);
+
+        assert!(help_text().contains("why"));
+        assert!(help_text().contains("anomalies"));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
