@@ -196,10 +196,7 @@ impl SystemOneClient {
             .filter(|url| !url.trim().is_empty())
             .or_else(|| env::var("JEV_SYSTEMONE_URL").ok())
             .filter(|url| !url.trim().is_empty());
-        let endpoint = explicit_endpoint.or_else(|| {
-            (env::var("MINICI_INTERNAL_REASONER").ok().as_deref() == Some("llm_plus_jev"))
-                .then(|| "http://127.0.0.1:11435/v1/systemone".to_string())
-        })?;
+        let endpoint = explicit_endpoint?;
         let norm_endpoint = if endpoint.starts_with("file://") || endpoint.ends_with("/v1/systemone") {
             endpoint
         } else {
