@@ -2447,8 +2447,7 @@ fn print_subcommand_help(sub: &str) {
         "ask" => println!(
             "Usage: minici ask \"<QUESTION>\" [OPTIONS]\n\n\
              Answer a CI/CD cost question in plain language, using live cost math.\n\
-             Data flow: routing is local and deterministic unless MINICI_JEV_URL (or JEV_SYSTEMONE_URL) is set,\n\
-             or MINICI_INTERNAL_REASONER=llm_plus_jev selects the local Ollaya endpoint (127.0.0.1:11435, 500 ms timeout).\n\
+             Data flow: routing is local and deterministic unless MINICI_JEV_URL (or JEV_SYSTEMONE_URL) is set.\n\
              Unavailable or low-confidence responses fall back to deterministic Rust rules.\n\n\
              OPTIONS:\n\
                --path, --repo <PATH_OR_URL>   Repository directory or GitHub slug [default: .]\n\

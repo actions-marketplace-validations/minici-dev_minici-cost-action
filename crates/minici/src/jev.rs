@@ -1,7 +1,7 @@
 //! `/v1/systemone` classifier client, 7-Decision Step Classifier & Conversational FinOps Router
 //! (`crates/minici/src/jev.rs` — 100% Pure Rust `std`, Zero External Crate Dependencies).
 //!
-//! Bridges deterministic sub-millisecond 24-model FinOps math with calibrated `/v1/systemone`
+//! Bridges deterministic sub-millisecond FinOps math with calibrated `/v1/systemone`
 //! constrained `choice`, `noul` abstention, and `score` confidence across:
 //!   1. Unknown CI runner label -> canonical SKU `choice` (`catalog.rs`)
 //!   2. Arbitrary/foreign ERP CSV header -> canonical billing column `choice` (`telemetry.rs`)
@@ -159,9 +159,26 @@ fn fnv1a_128_hex(text: &str) -> String {
 
 static INTENT_CACHE: OnceLock<Mutex<Vec<(String, String, f64)>>> = OnceLock::new();
 static STEP_CACHE: OnceLock<Mutex<Vec<(String, StepSevenDecisions)>>> = OnceLock::new();
+static HEALTH_CACHE: OnceLock<Mutex<Option<(bool, Instant)>>> = OnceLock::new();
 
 pub struct SystemOneClient {
     endpoint: String,
+}
+
+/// Only loopback http and local files may act as the classifier endpoint.
+fn endpoint_is_loopback(url: &str) -> bool {
+    if url.starts_with("file://") {
+        return true;
+    }
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let authority = rest.split('/').next().unwrap_or("");
+    let host = match authority.strip_prefix('[') {
+        Some(bracketed) => bracketed.split(']').next().unwrap_or(""),
+        None => authority.split(':').next().unwrap_or(""),
+    };
+    matches!(host, "127.0.0.1" | "localhost" | "::1")
 }
 
 impl SystemOneClient {
@@ -179,20 +196,45 @@ impl SystemOneClient {
             .filter(|url| !url.trim().is_empty())
             .or_else(|| env::var("JEV_SYSTEMONE_URL").ok())
             .filter(|url| !url.trim().is_empty());
-        let endpoint = explicit_endpoint.or_else(|| {
-            (env::var("MINICI_INTERNAL_REASONER").ok().as_deref() == Some("llm_plus_jev"))
-                .then(|| "http://127.0.0.1:11435/v1/systemone".to_string())
-        })?;
+        let endpoint = explicit_endpoint?;
         let norm_endpoint = if endpoint.starts_with("file://") || endpoint.ends_with("/v1/systemone") {
             endpoint
         } else {
             format!("{}/v1/systemone", endpoint.trim_end_matches('/'))
         };
+        if !endpoint_is_loopback(&norm_endpoint) {
+            return None;
+        }
         Some(Self { endpoint: norm_endpoint })
     }
 
     pub fn endpoint(&self) -> &str {
         &self.endpoint
+    }
+
+    /// Classifier is up on a 2xx /health, or 404 (ollaya has no /health route). Cached 30 s.
+    /// shortcut: one cache slot per process, so one endpoint per process; key by endpoint if that changes.
+    fn classifier_reachable(&self) -> bool {
+        let cell = HEALTH_CACHE.get_or_init(|| Mutex::new(None));
+        if let Ok(guard) = cell.lock() {
+            if let Some((ok, at)) = *guard {
+                if at.elapsed().as_secs() < 30 {
+                    return ok;
+                }
+            }
+        }
+        let base = self.endpoint.trim_end_matches("/v1/systemone");
+        let code = Command::new("curl")
+            .args(["-s", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "0.3"])
+            .arg(format!("{base}/health"))
+            .output()
+            .map(|out| String::from_utf8_lossy(&out.stdout).into_owned())
+            .unwrap_or_default();
+        let ok = code.starts_with('2') || code == "404";
+        if let Ok(mut guard) = cell.lock() {
+            *guard = Some((ok, Instant::now()));
+        }
+        ok
     }
 
     pub fn query_choice(
@@ -211,6 +253,9 @@ impl SystemOneClient {
                     }
                 }
             }
+            return None;
+        }
+        if !self.classifier_reachable() {
             return None;
         }
         let choice_json: Vec<String> = choices
@@ -985,6 +1030,34 @@ pub fn answer_natural_language_finops_query(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn ollaya_primary_wire_contract_is_pinned() {
+        let body = include_str!("../tests/fixtures/ollaya_primary.json");
+        let choices = &["developer_wait_and_flake_drag", "missing_dependency_caching"];
+        let parsed = parse_systemone_choice_response(body, choices, false);
+        assert_eq!(parsed, Some(("missing_dependency_caching".to_string(), 0.91)));
+    }
+
+    #[test]
+    fn classifier_endpoint_must_be_loopback() {
+        assert!(endpoint_is_loopback("http://127.0.0.1:11435/v1/systemone"));
+        assert!(endpoint_is_loopback("http://localhost:11435/v1/systemone"));
+        assert!(endpoint_is_loopback("http://[::1]:11435/v1/systemone"));
+        assert!(endpoint_is_loopback("file:///tmp/systemone.json"));
+        assert!(!endpoint_is_loopback("http://example.com/v1/systemone"));
+        assert!(!endpoint_is_loopback("https://127.0.0.1/v1/systemone"));
+        assert!(!endpoint_is_loopback("http://127.0.0.1.evil.example/v1/systemone"));
+    }
+
+    #[test]
+    fn classifier_health_probe_is_cached() {
+        let client = SystemOneClient { endpoint: "http://127.0.0.1:9/v1/systemone".into() };
+        assert!(!client.classifier_reachable());
+        let started = Instant::now();
+        assert!(!client.classifier_reachable());
+        assert!(started.elapsed().as_millis() < 500);
+    }
 
     #[test]
     fn systemone_choice_requires_calibrated_confidence() {

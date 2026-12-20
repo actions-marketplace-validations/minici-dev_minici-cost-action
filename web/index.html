@@ -429,7 +429,7 @@
               <span class="badge-status">LIVE &amp; READY</span>
             </div>
             <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#93c5fd;">
-              <span style="color:var(--emerald);">[PR #142]</span> +$402.69/mo compute delta detected<br>
+              <span style="color:var(--emerald);">[PR #142]</span> compute delta detected<br>
               <span style="color:var(--muted);">&bull; release.yml [macos-latest]</span> 10&times; cost multiplier<br>
               <span style="color:var(--sky);">&bull; 1-Click Fix:</span> @minici shrink --write
             </div>
@@ -458,14 +458,13 @@
               <span class="badge-status">LIVE &amp; READY</span>
             </div>
             <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#cbd5e1;">
-              <span style="color:var(--sky);">[ENG-842]</span> Migrate CI to ARM64<br>
-              <span style="color:var(--emerald);">&bull; Cycle 24 Target:</span> -$1,240/mo CI spend<br>
+              <span style="color:var(--sky);">[Linear issue]</span> Migrate CI to ARM64<br>
+              <span style="color:var(--emerald);">&bull; Cycle Target:</span> lower CI spend<br>
               <span style="color:var(--muted);">&bull; Sync Status:</span> Automated Milestone Linked
             </div>
             <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
               Sync sprint cycle milestones and associate CI compute velocity directly with Linear engineering issues and initiatives.
             </p>
-            <pre>minici notify --linear-token $KEY --linear-team ENG</pre>
           </div>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
             <a href="https://linear.app/settings/api" target="_blank" rel="noopener" class="btn" style="width:100%;text-align:center;">🔗 Connect Linear</a>
@@ -488,12 +487,11 @@
             <div style="background:var(--code-bg);border:1px solid var(--border);border-radius:8px;padding:10px;margin:10px 0;font-size:0.8rem;font-family:var(--mono);color:#fde047;">
               <span>#ci-finops-alerts (MiniCI Bot):</span><br>
               <span style="color:var(--text);">&bull; Friday Digest: 48 PRs processed</span><br>
-              <span style="color:var(--emerald);">&bull; Saved this week: $814.20 compute</span>
+              <span style="color:var(--emerald);">&bull; Saved this week: see Friday digest</span>
             </div>
             <p style="color:var(--text);font-size:0.88rem;line-height:1.45;">
               Block Kit interactive channel receipts, Friday team digests, and real-time 1.5&times; spend velocity anomaly alert webhooks.
             </p>
-            <pre>minici notify --slack-hook $URL</pre>
           </div>
           <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;">
             <a href="https://api.slack.com/apps" target="_blank" rel="noopener" class="btn" style="width:100%;text-align:center;">💬 Connect Slack</a>
@@ -543,7 +541,6 @@
             <p style="color:var(--muted);font-size:0.82rem;line-height:1.4;">
               Enterprise self-hosted webhook notifications for private air-gapped on-premise clusters.
             </p>
-            <pre style="opacity:0.5;font-size:0.75rem;">minici notify --mattermost-hook $URL</pre>
           </div>
           <div style="margin-top:14px;">
             <div style="width:100%;text-align:center;font-size:0.75rem;color:var(--muted);padding:8px 0;background:var(--code-bg);border-radius:6px;border:1px solid var(--border);">In Active Development</div>
@@ -833,6 +830,19 @@ minici shrink --rust-tools --write</pre>
           <a href="#quickstart" class="btn btn-secondary" style="text-align:center;">Install Free CLI</a>
         </div>
 
+        <div class="price-card">
+          <div>
+            <strong>MiniCI Starter</strong>
+            <div class="price-num">$1<span style="font-size:0.9rem;color:var(--muted);">/mo</span></div>
+            <ul class="price-list">
+              <li>✓ <strong>Everything in Free</strong>, plus:</li>
+              <li>✓ <strong>Up to 3 repos</strong> &amp; 30-day cloud history</li>
+              <li>✓ <strong>Shareable Executive FinOps Web Receipts</strong></li>
+            </ul>
+          </div>
+          <a href="https://minici.dev/v1/checkout/starter" class="btn btn-secondary" style="text-align:center;">Get MiniCI Starter ($1/mo)</a>
+        </div>
+
         <div class="price-card featured">
           <div>
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -855,21 +865,15 @@ minici shrink --rust-tools --write</pre>
 
         <div class="price-card">
           <div>
-            <strong>Enterprise</strong>
-            <div class="price-num">Let's Talk</div>
+            <strong>MiniCI Team</strong>
+            <div class="price-num">$30<span style="font-size:0.9rem;color:var(--muted);">/mo</span></div>
             <ul class="price-list">
               <li>✓ <strong>Everything in Pro Team</strong>, plus:</li>
-              <li>✓ <strong>The Pipeline Architect (<code>minici-yaml-fixer</code>)</strong> — Pre-execution YAML FinOps &amp; DevSecOps auto-rewriter</li>
-              <li>✓ <strong>The Blast-Radius Gatekeeper (<code>minici-tia</code>)</strong> — &lt;1 ms AST &amp; eBPF test selection (skips ~80% unrelated tests)</li>
-              <li>✓ <strong>The Deterministic Sandbox (<code>minici-hermit</code>)</strong> — Clock/RNG freeze, leak audit &amp; stale flag cleanup</li>
-              <li>✓ <strong>The Integrity Lie-Detector (<code>minici-assertion-guard</code>)</strong> — Blocks AI test tampering, muted assertions &amp; cheat diffs</li>
-              <li>✓ <strong>The Flake &amp; Kernel Detective (<code>minici-flaky</code>)</strong> — eBPF port/file collision isolation &amp; auto-patching</li>
-              <li>✓ <strong>The Instant Triage Nurse (<code>minici-triage</code>)</strong> — 90% log compression in &lt;0.4 ms + local Ollama root-cause verdict</li>
-              <li>✓ <strong>The Zero-Cost Traffic Controller (<code>minici-bisector</code>)</strong> — In-memory 16-PR batch merge queue ($0 compute)</li>
-              <li>✓ <strong>Org-Wide PR Hard Budget Enforce Gates &amp; Custom VPC Rate Cards</strong></li>
+              <li>✓ <strong>Unlimited repos</strong> &amp; 365-day trend ledger</li>
+              <li>✓ <strong>Org-Wide PR Hard Budget Gates</strong> &amp; Custom VPC Rate Cards</li>
             </ul>
           </div>
-          <a href="/contact/" class="btn btn-secondary" style="text-align:center;">Contact Enterprise Team</a>
+          <a href="https://minici.dev/v1/checkout/custom" class="btn btn-secondary" style="text-align:center;">Get MiniCI Team ($30/mo)</a>
         </div>
       </div>
 
@@ -924,19 +928,19 @@ minici shrink --rust-tools --write</pre>
               </tr>
               <tr style="border-bottom:1px solid var(--border);">
                 <td style="padding:10px 12px;"><strong>Surgical Pipeline <code>shrink</code> (Matrix deduplication &amp; cancel rules)</strong></td>
-                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--muted);">Preview by default</td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
               </tr>
               <tr style="border-bottom:1px solid var(--border);">
                 <td style="padding:10px 12px;"><strong>Native Tooling <code>accelerate</code> (uv, ruff, oxlint, biome injection)</strong></td>
-                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--muted);">Preview by default</td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
               </tr>
               <tr style="border-bottom:1px solid var(--border);">
                 <td style="padding:10px 12px;"><strong>Architecture <code>migrate</code> (ARM64 &amp; Cloud Spot right-sizing)</strong></td>
-                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
+                <td style="text-align:center;color:var(--muted);">Preview by default</td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
                 <td style="text-align:center;color:var(--emerald);">✓ <strong>Fully Enabled</strong></td>
               </tr>
@@ -971,48 +975,6 @@ minici shrink --rust-tools --write</pre>
                 <td style="text-align:center;color:var(--emerald);">✓</td>
               </tr>
               <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Pipeline Architect (<code>minici-yaml-fixer</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Pre-execution YAML FinOps &amp; DevSecOps rule rewriting</span></td>
-                <td style="text-align:center;color:var(--muted);">Dry-Run Only</td>
-                <td style="text-align:center;color:var(--emerald);">✓ Fully Enabled</td>
-                <td style="text-align:center;color:var(--emerald);">✓ Fully Enabled</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Blast-Radius Gatekeeper (<code>minici-tia</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">&lt;1 ms AST test impact selection (skips ~80% tests with 100% safety)</span></td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Deterministic Sandbox (<code>minici-hermit</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Freezes OS clock/RNG, audits deadlocks/leaks, cleans stale feature flags</span></td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Integrity Lie-Detector (<code>minici-assertion-guard</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Blocks AI test cheating (deleted asserts, assert True, @skip muting) in &lt;1 ms</span></td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Flake &amp; Kernel Detective (<code>minici-flaky</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Linux eBPF kernel tracing for port/file collisions + instant 1s in-process retry</span></td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Instant Triage Nurse (<code>minici-triage</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">Compresses 50k log lines by 90% in &lt;0.4 ms + local Ollama SLM reasoning ($0 egress)</span></td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
-                <td style="padding:10px 12px;"><strong>The Zero-Cost Traffic Controller (<code>minici-bisector</code>)</strong><br><span style="font-size:0.78rem;color:var(--muted);">In-memory 16-PR batch merge queue in &lt;5 ms for $0 with binary bisection</span></td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--muted);">&mdash;</td>
-                <td style="text-align:center;color:var(--emerald);">✓</td>
-              </tr>
-              <tr style="border-bottom:1px solid var(--border);">
                 <td style="padding:10px 12px;"><strong>Org-Wide PR Hard Budget Enforce Gates</strong></td>
                 <td style="text-align:center;color:var(--muted);">&mdash;</td>
                 <td style="text-align:center;color:var(--muted);">&mdash;</td>
@@ -1032,7 +994,7 @@ minici shrink --rust-tools --write</pre>
 
     <!-- 6. ROADMAP & ENTERPRISE CAPABILITIES -->
     <section class="section" id="roadmap">
-      <h2>MiniCI Suite Roadmap: 7 Engines for the AI CI/CD Era</h2>
+      <h2>Labs / Roadmap: 7 Engines for the AI CI/CD Era</h2>
       <p class="sub">From sub-millisecond PR cost diffs to end-to-end CI/CD integrity, test selection, deterministic hermetic runs, and local zero-egress LLM triage.</p>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:18px;margin-top:24px;">
