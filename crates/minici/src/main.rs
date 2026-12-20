@@ -40,6 +40,7 @@ COMMANDS:\n  \
   breakdown    Calculate CI/CD cost, free-tier quota usage %, and developer wait-time breakdown\n  \
   diff         Compare a PR's workflows/branches/repos against a base to show the CI cost and time change\n  \
   anomalies    Show spend velocity, quota, timeout and reducible-savings signals\n  \
+  why          Alias for anomalies: root-cause spend velocity and savings receipt\n  \
   comment      Render or post the sticky PR/MR or Slack CI cost comment (and @minici bot replies)\n  \
   permissions  Check token permissions are read-only and telemetry field coverage; manage consent\n  \
   sync         Pull GitHub Actions telemetry (ETag-cached) or import a billing CSV into .minici/telemetry.lock.json\n  \
@@ -1461,6 +1462,75 @@ fn render_pr_autofix_appendix(repo_dir: &Path) -> String {
     md
 }
 
+/// Renders the Root-Cause & Spend Velocity Receipt for CLI `why` and `anomalies` commands.
+pub fn render_why_receipt_cli(rep: &BreakdownReport) -> String {
+    let cc = &rep.cost_components;
+    format!(
+        "MiniCI Root-Cause & Spend Velocity Receipt (`minici why`)\n\
+         ─────────────────────────────────────────────────────────────────────────────\n\
+         • Provenance Mode     : {} ({:.2} ms)\n\
+         • Unit Economics      : ${:.2} / merged PR • ${:.2} / active dev / mo ({:.1}% top-workflow share • Owner: {})\n\
+         • 7d vs Baseline      : {:.2}x (Alert active: {} • Projected EOM: ${:.2}/mo)\n\
+         • Primary Cost Driver : {} (~{:.0}h effort reclaims ~${:.2}/mo, {:.1} mo payback)\n\
+         • Hung-Job Timeout    : {} job(s) missing timeout-minutes (${:.2} 6h worst-case exposure)\n\
+         • Recommendation      : {}",
+        rep.provenance_mode,
+        rep.execution_time_ms,
+        cc.cost_per_merged_pr_usd,
+        cc.cost_per_active_dev_monthly_usd,
+        cc.top_workflow_cost_share_pct,
+        cc.top_codeowners_team,
+        cc.burn_velocity_7d_vs_30d_ratio,
+        cc.spend_anomaly_alert_active,
+        cc.projected_eom_compute_usd,
+        cc.best_first_optimization_phase,
+        cc.best_first_optimization_effort_hours,
+        cc.best_first_optimization_monthly_savings_usd,
+        cc.best_first_optimization_payback_months,
+        cc.jobs_missing_timeout_minutes_count,
+        cc.hung_job_360m_worst_case_exposure_usd,
+        if cc.jobs_missing_cache > 0 || cc.jobs_missing_timeout_minutes_count > 0 {
+            "Run `minici shrink` for committable workflow optimizations."
+        } else {
+            "Workflow cache & runner profile look healthy."
+        }
+    )
+}
+
+/// Renders the Markdown Root-Cause & Spend Velocity Receipt for `why` and `anomalies`.
+pub fn render_why_receipt_markdown(rep: &BreakdownReport) -> String {
+    let cc = &rep.cost_components;
+    format!(
+        "### 🔎 MiniCI Root-Cause & Spend Velocity Receipt (`minici why`)\n\n\
+         - **Provenance Mode:** `{}` (`{:.2} ms`)\n\
+         - **Unit Economics:** **`${:.2}` / merged PR** • **`${:.2}` / active developer / mo** (`{:.1}%` top-workflow share • Owner: `{}`)\n\
+         - **7d vs Prior Baseline Velocity:** `{:.2}x` (Alert active: `{}` • Projected EOM: **`${:.2}/mo`**)\n\
+         - **Primary Cost Driver Phase:** `{}` (`~{:.0}h` engineering effort reclaims **`~${:.2}/mo`**, `{:.1} mo` payback)\n\
+         - **Hung-Job Timeout Guardrail:** `{}` job(s) missing `timeout-minutes` (`${:.2}` worst-case 6-hour exposure)\n\
+         - **Recommendation:** {}\n",
+        rep.provenance_mode,
+        rep.execution_time_ms,
+        cc.cost_per_merged_pr_usd,
+        cc.cost_per_active_dev_monthly_usd,
+        cc.top_workflow_cost_share_pct,
+        cc.top_codeowners_team,
+        cc.burn_velocity_7d_vs_30d_ratio,
+        cc.spend_anomaly_alert_active,
+        cc.projected_eom_compute_usd,
+        cc.best_first_optimization_phase,
+        cc.best_first_optimization_effort_hours,
+        cc.best_first_optimization_monthly_savings_usd,
+        cc.best_first_optimization_payback_months,
+        cc.jobs_missing_timeout_minutes_count,
+        cc.hung_job_360m_worst_case_exposure_usd,
+        if cc.jobs_missing_cache > 0 || cc.jobs_missing_timeout_minutes_count > 0 {
+            "Run `@minici shrink` for committable PR suggestions."
+        } else {
+            "Workflow cache & runner profile look healthy."
+        }
+    )
+}
+
 /// Routes interactive `@minici <cmd>` mentions inside GitHub Pull Request / Issue comments.
 pub fn route_at_minici_comment_command(comment_body: &str, repo_dir: &Path) -> Option<String> {
     route_at_minici_comment_command_with_base(comment_body, repo_dir, None)
@@ -2660,7 +2730,8 @@ fn main() {
             let output = match format.as_str() {
                 "slack" => render_slack_mrkdwn_anomalies(&report),
                 "json" => report.to_json(),
-                _ => render_cli_compact_summary(&report),
+                "markdown" | "md" => render_why_receipt_markdown(&report),
+                _ => render_why_receipt_cli(&report),
             };
             println!("{}", output);
         }
@@ -5321,6 +5392,7 @@ jobs:
                 "breakdown",
                 "diff",
                 "anomalies",
+                "why",
                 "comment",
                 "permissions",
                 "sync",
@@ -5900,6 +5972,31 @@ jobs:
 
         let _ = fs::remove_dir_all(&dir);
         let _ = fs::remove_dir_all(&base_dir);
+    }
+
+    #[test]
+    fn test_why_and_anomalies_cli_dispatch() {
+        let dir = std::env::temp_dir().join("minici_why_anom_cli_test_dir");
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join(".github/workflows")).unwrap();
+        fs::write(
+            dir.join(".github/workflows/ci.yml"),
+            "name: CI\non: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: npm test\n",
+        )
+        .unwrap();
+
+        let rep = analyze_path(&dir, None);
+        let cli_why = render_why_receipt_cli(&rep);
+        assert!(cli_why.contains("MiniCI Root-Cause & Spend Velocity Receipt"), "cli why missing title: {}", cli_why);
+        assert!(cli_why.contains("Provenance Mode"), "cli why missing provenance: {}", cli_why);
+
+        let md_why = render_why_receipt_markdown(&rep);
+        assert!(md_why.contains("Root-Cause & Spend Velocity Receipt"), "md why missing title: {}", md_why);
+
+        assert!(help_text().contains("why"));
+        assert!(help_text().contains("anomalies"));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
