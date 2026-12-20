@@ -987,6 +987,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn ollaya_primary_wire_contract_is_pinned() {
+        let body = include_str!("../tests/fixtures/ollaya_primary.json");
+        let choices = &["developer_wait_and_flake_drag", "missing_dependency_caching"];
+        let parsed = parse_systemone_choice_response(body, choices, false);
+        assert_eq!(parsed, Some(("missing_dependency_caching".to_string(), 0.91)));
+    }
+
+    #[test]
     fn systemone_choice_requires_calibrated_confidence() {
         let choices = ["run_cost", "runner_migration_roi"];
         assert_eq!(
