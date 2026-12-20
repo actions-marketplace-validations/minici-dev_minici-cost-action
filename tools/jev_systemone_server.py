@@ -400,7 +400,7 @@ def make_handler(engine: ClassifierEngine):
 def main() -> None:
     parser = argparse.ArgumentParser(description="MiniCI Real classifier /v1/systemone Decision Server")
     parser.add_argument("--host", default="127.0.0.1")
-    parser.add_argument("--port", type=int, default=8788)
+    parser.add_argument("--port", type=int, default=11435)
     parser.add_argument("--ollama-url", default=os.environ.get("OLLAMA_HOST", "http://127.0.0.1:11434"))
     parser.add_argument("--model", default=os.environ.get("JEV_MODEL", "qwen2.5-coder:14b"))
     parser.add_argument("--debias-shifts", type=int, default=2)
