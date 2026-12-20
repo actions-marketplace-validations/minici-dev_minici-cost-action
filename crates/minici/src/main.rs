@@ -5,6 +5,7 @@
 //! Zero external crate dependencies (`std` only) so it compiles offline in < 2s anywhere.
 //! Always exits with Code 0 (`Informational Only`).
 
+pub mod audit;
 pub mod catalog;
 pub mod engine;
 pub mod jev;
