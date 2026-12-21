@@ -620,6 +620,13 @@ fn looks_like_path(raw: &str) -> bool {
     raw == "." || raw.starts_with('/') || raw.starts_with("./") || raw.starts_with("../") || raw.starts_with('~')
 }
 
+/// Warns on a flag the verb does not parse, so a typo is not silently dropped. Positionals pass.
+fn warn_unknown_flag(verb: &str, arg: &str) {
+    if arg.starts_with('-') {
+        eprintln!("MiniCI: unknown flag `{arg}` ignored for `{verb}`; check the spelling.");
+    }
+}
+
 /// Exits 2 on a tier name the pricing model does not know, instead of silently using the default.
 fn exit_if_unknown_tier(tier: &str) {
     if !matches!(tier, "auto" | "free" | "pro" | "team" | "enterprise" | "paid") {
@@ -2789,7 +2796,7 @@ fn main() {
                             i += 1;
                         }
                     }
-                    _ => {}
+                    other => warn_unknown_flag("anomalies", other),
                 }
                 i += 1;
             }
@@ -2933,7 +2940,7 @@ fn main() {
                         print_help();
                         return;
                     }
-                    _ => {}
+                    other => warn_unknown_flag("breakdown", other),
                 }
                 i += 1;
             }
@@ -3252,7 +3259,7 @@ fn main() {
                     "--ascii" | "--no-unicode" => {
                         env::set_var("MINICI_ASCII", "1");
                     }
-                    _ => {}
+                    other => warn_unknown_flag("diff", other),
                 }
                 i += 1;
             }
@@ -3432,7 +3439,7 @@ fn main() {
                     arg if !arg.starts_with('-') => {
                         platform = arg.to_string();
                     }
-                    _ => {}
+                    other => warn_unknown_flag("comment", other),
                 }
                 i += 1;
             }
@@ -3760,7 +3767,7 @@ fn main() {
                         }
                     }
                     "--offline" => probe_live = false,
-                    _ => {}
+                    other => warn_unknown_flag("permissions", other),
                 }
                 i += 1;
             }
@@ -3854,9 +3861,12 @@ fn main() {
                             i += 1;
                         }
                     }
-                    _ => {}
+                    other => warn_unknown_flag("sync", other),
                 }
                 i += 1;
+            }
+            if let Some(ref csv) = billing_csv {
+                exit_if_missing_local_path(&csv.to_string_lossy(), "--billing-csv");
             }
             let target_spec = if path_explicit {
                 path.to_string_lossy().to_string()
@@ -4154,7 +4164,7 @@ fn main() {
                     other if !other.starts_with('-') => {
                         q_words.push(other.to_string());
                     }
-                    _ => {}
+                    other => warn_unknown_flag("ask", other),
                 }
                 i += 1;
             }
@@ -4182,6 +4192,7 @@ fn main() {
 
         "cloud-price" => {
             let mut instance = "c7g.xlarge".to_string();
+            let mut provider: Option<String> = None;
             let mut region = env::var("AWS_REGION").unwrap_or_else(|_| "us-east-1".to_string());
             let mut live = false;
             let mut verbose = false;
@@ -4203,10 +4214,37 @@ fn main() {
                             i += 1;
                         }
                     }
+                    "--type" => {
+                        if i + 1 < rest.len() {
+                            instance = rest[i + 1].clone();
+                            i += 1;
+                        }
+                    }
+                    "--provider" => {
+                        if i + 1 < rest.len() {
+                            provider = Some(rest[i + 1].to_ascii_lowercase());
+                            i += 1;
+                        }
+                    }
                     arg if !arg.starts_with('-') => instance = arg.to_string(),
-                    _ => {}
+                    other => warn_unknown_flag("cloud-price", other),
                 }
                 i += 1;
+            }
+            if let Some(ref p) = provider {
+                if !matches!(p.as_str(), "aws" | "gcp" | "azure") {
+                    eprintln!("MiniCI: unknown --provider `{p}`. Use aws, gcp or azure.");
+                    std::process::exit(2);
+                }
+                let prefix = format!("{p}-");
+                let other_vendor = ["aws-", "gcp-", "azure-"].iter().any(|v| *v != prefix && instance.starts_with(v));
+                if other_vendor {
+                    eprintln!("MiniCI: instance `{instance}` does not belong to --provider `{p}`.");
+                    std::process::exit(2);
+                }
+                if !instance.starts_with(&prefix) {
+                    instance = format!("{prefix}{instance}");
+                }
             }
             let quote =
                 providers::resolve_cloud_instance_price_with_debug(&instance, &region, live, verbose);
@@ -4221,6 +4259,14 @@ fn main() {
                     "⚠️ MiniCI: Live Infracost pricing was unavailable; using {} rates. Configure INFRACOST_API_KEY or MINICI_CLOUD_PRICING_API_KEY, or install and authenticate the Infracost CLI. MiniCI will not install software automatically; local CLI credentials require cloud-iac consent.",
                     quote.source
                 );
+            }
+            // The fallback rate is a per-vCPU guess; don't print it as a quote for a type we don't know.
+            if quote.source == "embedded_seed"
+                && catalog::lookup_infracost_cloud_spec(&quote.instance_type).is_none()
+                && catalog::lookup_seeded_cloud_spec(&quote.instance_type).is_none()
+            {
+                eprintln!("MiniCI: unknown {} instance `{}`; no catalog price. Check the type name.", quote.vendor, quote.instance_type);
+                std::process::exit(2);
             }
             if format == "json" {
                 println!(
@@ -4310,7 +4356,7 @@ fn main() {
                             i += 1;
                         }
                     }
-                    _ => {}
+                    other => warn_unknown_flag("telemetry", other),
                 }
                 i += 1;
             }
@@ -4769,7 +4815,7 @@ fn main() {
                     arg if !arg.starts_with('-') && key_arg.is_none() => {
                         key_arg = Some(arg.to_string());
                     }
-                    _ => {}
+                    other => warn_unknown_flag("login", other),
                 }
                 i += 1;
             }
@@ -4863,7 +4909,7 @@ fn main() {
                     }
                     "--quiet" | "-q" => quiet = true,
                     arg if !arg.starts_with('-') => path = PathBuf::from(arg),
-                    _ => {}
+                    other => warn_unknown_flag("share", other),
                 }
                 i += 1;
             }
@@ -4995,7 +5041,7 @@ fn main() {
                         }
                     }
                     "--quiet" | "-q" => quiet = true,
-                    _ => {}
+                    other => warn_unknown_flag("cloud-sync", other),
                 }
                 i += 1;
             }
@@ -5003,6 +5049,11 @@ fn main() {
             let (saved_k, saved_u) = load_saved_cloud_credentials();
             let api_url = api_url_override.unwrap_or(saved_u);
             let Some(cloud_key) = key_override.or(saved_k) else {
+                // Policy can't be checked without a key, so fail closed instead of passing silently.
+                if enforce_policy {
+                    eprintln!("MiniCI: --enforce-policy needs a key; set MINICI_KEY or run `minici login <KEY>`.");
+                    std::process::exit(2);
+                }
                 if !quiet {
                     eprintln!("ℹ️ No MINICI_KEY configured — skipping optional cloud ledger sync (`minici login <KEY>`).");
                 }
@@ -5108,7 +5159,7 @@ fn main() {
                             i += 1;
                         }
                     }
-                    _ => {}
+                    other => warn_unknown_flag("launch-pack", other),
                 }
                 i += 1;
             }
