@@ -1338,6 +1338,84 @@ fn find_enclosing_step_start_and_indent(lines: &[&str], run_idx: usize) -> (usiz
     (run_idx, rind.saturating_sub(2))
 }
 
+/// Conservative YAML sanity check before any write: rejects tab indentation, unbalanced
+/// `[]`/`{}`, and quoted scalars that do not close on their line. Block scalar bodies are skipped.
+// shortcut: not a YAML parser; it can still refuse valid-but-unusual YAML (multi-line quoted scalars,
+// quotes after a bare `-`), which only keeps the original file. Upgrade to a real parser if this blocks real workflows.
+fn yaml_is_well_formed(src: &str) -> bool {
+    let mut depth: i64 = 0;
+    let mut block_indent: Option<usize> = None;
+    for line in src.lines() {
+        let indent = line.len() - line.trim_start().len();
+        if line[..indent].contains('\t') {
+            return false;
+        }
+        if let Some(bi) = block_indent {
+            if line.trim().is_empty() || indent > bi {
+                continue;
+            }
+            block_indent = None;
+        }
+        let body = line.trim_start();
+        if body.is_empty() || body.starts_with('#') {
+            continue;
+        }
+        let last = body.trim_end().rsplit(' ').next().unwrap_or("");
+        if last.starts_with(['|', '>']) && last[1..].chars().all(|c| "+-0123456789".contains(c)) {
+            block_indent = Some(indent);
+        }
+        let chars: Vec<char> = body.chars().collect();
+        let (mut in_s, mut in_d) = (false, false);
+        let mut i = 0;
+        while i < chars.len() {
+            let c = chars[i];
+            let next = chars.get(i + 1).copied();
+            // A quote only opens a scalar right after an indicator; inside a plain scalar it is literal.
+            let value_start = chars[..i]
+                .iter()
+                .rev()
+                .find(|p| **p != ' ')
+                .map_or(true, |p| matches!(p, ':' | '-' | '[' | '{' | ','));
+            if in_d {
+                if c == '\\' {
+                    i += 2;
+                    continue;
+                }
+                if c == '"' {
+                    in_d = false;
+                }
+            } else if in_s {
+                if c == '\'' {
+                    if next == Some('\'') {
+                        i += 2;
+                        continue;
+                    }
+                    in_s = false;
+                }
+            } else {
+                match c {
+                    '#' if i == 0 || chars[i - 1] == ' ' => break,
+                    '"' if value_start => in_d = true,
+                    '\'' if value_start => in_s = true,
+                    '[' | '{' => depth += 1,
+                    ']' | '}' => {
+                        depth -= 1;
+                        if depth < 0 {
+                            return false;
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            i += 1;
+        }
+        if in_d || in_s {
+            return false;
+        }
+    }
+    depth == 0
+}
+
 fn format_yaml_run_value_with_tag(cmd: &str, tag: &str) -> String {
     let needs_quotes = cmd.contains(": ")
         || cmd.contains(" #")
@@ -2458,6 +2536,26 @@ pub struct PipelineIr {
     pub source_vendor: String,
     pub source_file: String,
     pub jobs: Vec<JobIr>,
+}
+
+/// Targets `minici migrate --to` understands. Anything else is refused rather than passed through.
+pub fn is_known_migrate_target(raw: &str) -> bool {
+    matches!(
+        raw.trim().to_ascii_lowercase().as_str(),
+        "aws-ec2" | "aws-spot" | "spot" | "gcp-spot" | "azure-spot" | "self-hosted"
+            | "gitlab" | "gitlab-ci" | "azure" | "azure-devops" | "azure-pipelines"
+            | "gcp" | "cloudbuild" | "cloud-build" | "gcp-cloud-build"
+            | "codebuild" | "aws-codebuild" | "github" | "github-actions" | "circleci"
+            | "bitbucket" | "bitbucket-pipelines" | "buildkite" | "blacksmith"
+            | "high-speed" | "warpbuild" | "buildjet" | "depot" | "namespace"
+            | "runs-on" | "runson" | "macos-m2pro" | "macos-arm64" | "ubuntu-arm64"
+            | "github-arm64" | "arm64" | "ubuntu-24.04-arm" | "ubuntu-slim" | "slim"
+    )
+}
+
+/// True when a shrink would raise total monthly cost (compute plus artifact storage) by more than a cent.
+fn shrink_cost_rose(base_compute: f64, base_storage: f64, head_compute: f64, head_storage: f64) -> bool {
+    head_compute + head_storage > base_compute + base_storage + 0.01
 }
 
 pub fn is_ci_platform_target(canonical_target: &str) -> bool {
@@ -3761,6 +3859,7 @@ pub fn run_surgical_optimizer_with_opts(
                 } else {
                     shrink_non_github_yaml(rel_name, &raw)
                 };
+                let crate_mark = extra_crate_writes.len();
                 if operation != "migrate" && (enable_rust_tools || enable_rust_everywhere) {
                     let (acc_yaml, acc_edits) = apply_rust_ci_acceleration_to_yaml(
                         rel_name,
@@ -3776,6 +3875,16 @@ pub fn run_surgical_optimizer_with_opts(
                         patched = acc_yaml;
                         file_edits.extend(acc_edits);
                     }
+                }
+                if !file_edits.is_empty() && !yaml_is_well_formed(&patched) {
+                    eprintln!(
+                        "minici: {} {}: output is not well-formed YAML; original kept",
+                        if apply_to_disk { "refused to write" } else { "would refuse to write" },
+                        rel_name
+                    );
+                    extra_crate_writes.truncate(crate_mark);
+                    patched = raw.clone();
+                    file_edits.clear();
                 }
                 if !file_edits.is_empty() {
                     files_modified += 1;
@@ -3855,7 +3964,14 @@ pub fn run_surgical_optimizer_with_opts(
         canonical_target,
         "github-arm64" | "ubuntu-arm64" | "arm64" | "ubuntu-slim" | "slim"
     );
-    if operation == "migrate"
+    // `shrink` is gated on compute plus artifact storage: it never changes runner or platform.
+    let shrink_rose = shrink_cost_rose(
+        base_report.gross_monthly_compute_cost_usd,
+        base_report.monthly_artifact_storage_vendor_usd,
+        head_report.gross_monthly_compute_cost_usd,
+        head_report.monthly_artifact_storage_vendor_usd,
+    );
+    if (operation == "migrate"
         && !is_cross_platform
         && !is_ci_platform_target(canonical_target)
         && canonical_target != "buildkite"
@@ -3863,7 +3979,8 @@ pub fn run_surgical_optimizer_with_opts(
             > base_report.gross_monthly_compute_cost_usd + 0.01
             || (native_free_pool_target
                 && head_report.net_billed_monthly_compute_cost_usd
-                    > base_report.net_billed_monthly_compute_cost_usd + 0.01))
+                    > base_report.net_billed_monthly_compute_cost_usd + 0.01)))
+        || (operation == "shrink" && shrink_rose)
     {
         all_edits.clear();
         files_modified = 0;
@@ -3875,8 +3992,17 @@ pub fn run_surgical_optimizer_with_opts(
     let _ = fs::remove_dir_all(&shadow_root);
 
     let should_write = (apply_to_disk || opts.out_file.is_some()) && !pending_writes.is_empty();
+    let mut wrote_yaml = false;
     if should_write {
         for (dest_path, content) in pending_writes {
+            if !yaml_is_well_formed(&content) {
+                eprintln!(
+                    "minici: refused to write {}: output is not well-formed YAML; original kept",
+                    dest_path.display()
+                );
+                continue;
+            }
+            wrote_yaml = true;
             if let Some(parent) = dest_path.parent() {
                 let _ = fs::create_dir_all(parent);
             }
@@ -3996,7 +4122,7 @@ pub fn run_surgical_optimizer_with_opts(
         source_platform: effective_source_platform,
         target_platform: canonical_target.to_string(),
         target_workflow_file,
-        applied_to_disk: should_write && !all_edits.is_empty(),
+        applied_to_disk: should_write && wrote_yaml,
         files_modified,
         edits: all_edits,
         verified_diff,
@@ -4285,5 +4411,104 @@ jobs:
         assert!(!current_content.is_empty());
 
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_yaml_well_formed_check_cases() {
+        assert!(yaml_is_well_formed("name: ci\non: [push, pull_request]\n"));
+        assert!(yaml_is_well_formed("run: echo \"it's fine\"\n"));
+        assert!(yaml_is_well_formed("run: |\n  echo don't \"quote\" [here\n"));
+        assert!(yaml_is_well_formed("name: x # trailing comment with [bracket\n"));
+        // Real case from denoland/deno ci.generated.yml: a quote inside a plain scalar is literal.
+        assert!(yaml_is_well_formed("- name: Load 'vsock_loopback; kernel module\n  run: x\n"));
+        assert!(yaml_is_well_formed("run: echo 'a\n"));
+        assert!(!yaml_is_well_formed("- 'unclosed\n"));
+        assert!(!yaml_is_well_formed("on: [push\n"));
+        assert!(!yaml_is_well_formed("run: [bad]]\n"));
+        assert!(!yaml_is_well_formed("run: \"unclosed\n"));
+        assert!(!yaml_is_well_formed("jobs:\n\tt: x\n"));
+    }
+
+    #[test]
+    fn test_shrink_refuses_to_write_malformed_yaml() {
+        let wf = "name: broken\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"unclosed\n      - run: [bad\n";
+        let dir = t23_fixture("malformed_refused", wf, &[]);
+        let file_path = dir.join(".github/workflows/ci.yml");
+
+        let plan = run_surgical_optimizer(&dir, "shrink", "hygiene", true);
+
+        assert!(!plan.applied_to_disk);
+        assert_eq!(fs::read_to_string(&file_path).unwrap(), wf);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_shrink_still_writes_well_formed_yaml() {
+        let wf = "name: ci\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: make test\n";
+        let dir = t23_fixture("well_formed_written", wf, &[]);
+        let file_path = dir.join(".github/workflows/ci.yml");
+
+        let plan = run_surgical_optimizer(&dir, "shrink", "hygiene", true);
+
+        assert!(plan.applied_to_disk);
+        let written = fs::read_to_string(&file_path).unwrap();
+        assert!(written.contains("timeout-minutes"));
+        assert!(yaml_is_well_formed(&written));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_refused_yaml_leaves_no_edits_in_receipt() {
+        let wf = "name: broken\non: [push]\njobs:\n  t:\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo \"unclosed\n      - run: [bad\n";
+        let dir = t23_fixture("refused_edits", wf, &[]);
+
+        let plan = run_surgical_optimizer(&dir, "shrink", "hygiene", true);
+
+        assert!(plan.edits.is_empty(), "refused file must not appear as an edit");
+        assert!(!plan.applied_to_disk);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn test_refused_accelerate_writes_no_crate_files() {
+        let wf = format!("{}      - run: [bad\n", T23_WF);
+        let dir = t23_fixture("refused_crate", &wf, &[("scripts/check_contracts.py", T23_CHECK_PY), ("data.json", "{\"beta\":{}}")]);
+
+        let plan = run_surgical_optimizer(&dir, "accelerate", "rust-everywhere", true);
+
+        assert!(!plan.applied_to_disk);
+        assert_eq!(fs::read_to_string(dir.join(".github/workflows/ci.yml")).unwrap(), wf);
+        assert!(!dir.join(".minici/rust-everywhere").exists(), "crate files written for a refused workflow");
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[cfg(test)]
+mod migrate_target_tests {
+    use super::is_known_migrate_target;
+
+    #[test]
+    fn known_migrate_targets_are_accepted_and_typos_refused() {
+        for t in ["github-arm64", "ARM64", " gitlab ", "aws-spot", "slim", "ubuntu-24.04-arm"] {
+            assert!(is_known_migrate_target(t), "{t} should be accepted");
+        }
+        for t in ["not-a-platform", "", "github-arm65", "arm"] {
+            assert!(!is_known_migrate_target(t), "{t} should be refused");
+        }
+    }
+}
+
+#[cfg(test)]
+mod shrink_gate_tests {
+    use super::shrink_cost_rose;
+
+    #[test]
+    fn gate_counts_storage_not_only_compute() {
+        // Compute falls but storage rises by more: total cost went up, so the gate must trip.
+        assert!(shrink_cost_rose(100.0, 10.0, 99.5, 11.0));
+        // Compute and storage both fall: no trip.
+        assert!(!shrink_cost_rose(100.0, 10.0, 99.5, 9.0));
+        // A change within one cent is not a rise.
+        assert!(!shrink_cost_rose(100.0, 10.0, 100.0, 10.005));
     }
 }
